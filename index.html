@@ -29,21 +29,44 @@
   button.ghost:hover{background:transparent;color:#fff}
   #menu{gap:8px;background:rgba(13,13,26,.55)}   /* 뒤의 맵이 비쳐 보이도록 옅게 */
   #menu p,.mapsel{text-shadow:0 2px 0 #1a1c2c,0 0 6px #1a1c2c}
-  #logo{width:min(84%,780px);height:auto;aspect-ratio:256/84;background:transparent}
+  #logoWrap{position:relative;top:-4%;width:min(78%,720px);aspect-ratio:256/110}   /* 로고 이미지 + 아래쪽 탱크 포격전 캔버스 */
+  #logoBox{position:absolute;left:0;top:19%;width:100%}   /* 로고를 아래로 내려, 아래쪽 탱크가 F·S 아랫부분에 걸치게 한다 */
+  #logo{width:100%;height:auto;aspect-ratio:1856/576;display:block}
+  #logoMove{position:relative}   /* 글자만 흔들린다 */
+  #logoSh{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}   /* 그림자는 땅에 비치므로 고정 */
+  #logoShine{position:absolute;inset:0;pointer-events:none;-webkit-mask-size:100% 100%;mask-size:100% 100%;
+    background:linear-gradient(var(--ang,100deg),transparent 49%,rgba(255,255,255,.35) 49% 49.6%,rgba(255,255,255,.7) 49.6% 50.4%,rgba(255,255,255,.35) 50.4% 51%,transparent 51%) no-repeat;
+    background-size:300% 100%;background-position:100% 0;animation:logoShine 4s infinite}
+  @keyframes logoShine{0%{background-position:100% 0;--ang:100deg;animation-timing-function:steps(36)}22.4%{--ang:100deg}22.6%{--ang:80deg}45%,100%{background-position:0 0;--ang:80deg}}   /* 좁은 빛줄기가 칸 단위로 끊어지며 지나간다. 가운데(22.5%)를 지나면 기울기가 반대로 바뀐다 */
+  #duel{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;background:transparent}
+  @media (max-height:460px){#logoWrap{width:min(46%,380px)}}
   .mapsel{align-items:center;gap:6px;color:#ffcd75;font-weight:700;font-size:clamp(12px,1.8vw,17px)}
   .mapsel span{min-width:9em;text-align:center}
+  /* ---- 메뉴 영역 정리: 주 버튼(설명 포함) / 맵 선택 패널 / 보조 버튼 ---- */
+  .mbtn{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .mbtn small{font-size:clamp(9px,1.25vw,12px);color:#b8c4dc;text-shadow:0 2px 0 #1a1c2c;letter-spacing:.02em}
+  .menurow{display:flex;flex-direction:column;align-items:center;gap:clamp(6px,1.4vh,12px);margin-top:clamp(2px,.8vh,8px)}
+  #menu .mapsel{background:rgba(13,13,26,.62);box-shadow:0 0 0 2px #566c86;padding:5px 8px;gap:8px}
+  #menu .mapsel span{min-width:7.5em}
+  button.arrow{background:#333c57;color:#ffcd75;box-shadow:0 2px 0 #1a1c2c;padding:2px 9px;font-size:clamp(11px,1.5vw,14px)}
+  button.arrow:hover{background:#566c86;color:#fff}
+  button.arrow:active{transform:translateY(2px);box-shadow:none}
+  button.mini{background:#333c57;color:#e6ecf7;box-shadow:0 2px 0 #1a1c2c;font-size:clamp(10px,1.4vw,13px);padding:4px 11px}
+  button.mini:hover{background:#566c86;color:#fff}
+  button.mini:active{transform:translateY(2px);box-shadow:none}
+  button.how::before{content:'?';display:inline-block;width:1.4em;margin-right:.5em;background:#ffcd75;color:#1a1c2c;border-radius:50%;font-weight:700}
+  @media (max-height:460px){.mbtn small{display:none}#menu .mapsel{padding:3px 6px}.menurow{gap:4px}}
   .grid{display:grid;grid-template-columns:auto auto;gap:6px 22px;text-align:left;align-items:center;font-size:clamp(11px,1.6vw,15px);color:#c8d3e6}
   .grid.wp{grid-template-columns:repeat(4,auto);gap:6px 18px;text-align:center;color:#ffcd75}
   #tsel{gap:16px}
   #tsel h1{font-size:38px}
   #tselBody{display:flex;gap:18px;align-items:stretch;width:90%;justify-content:center;margin:0}
   #tkGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:8px;flex:0 0 35%}
-  .tk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 4px;font-size:clamp(9px,1.4vw,13px);background:#1a1c2c;color:#c8d3e6;box-shadow:0 0 0 2px #333c57;transform:none}
+  .tk{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:0;overflow:hidden;font-size:clamp(9px,1.4vw,13px);background:#1a1c2c;color:#c8d3e6;box-shadow:0 0 0 2px #333c57;transform:none}
   .tk:hover{background:#262b44}
   .tk:active{transform:none;box-shadow:0 0 0 2px #333c57}
-  .tk canvas{width:70%;height:auto;aspect-ratio:56/38;background:transparent;image-rendering:pixelated}
-  .tk span{display:block;width:100%;box-sizing:border-box;line-height:1.15;padding:2px 0;margin-top:0;background:#333c57;color:#fff;font-weight:700;font-size:clamp(8px,1.2vw,13px);letter-spacing:0;text-shadow:none;box-shadow:0 0 0 1px #566c86,0 2px 0 #0d0d1a}
-  .tk.on span{box-shadow:0 0 0 1px #fff,0 2px 0 #0d0d1a}
+  .tk canvas{margin:auto 0;width:70%;height:auto;aspect-ratio:56/38;background:transparent;image-rendering:pixelated}
+  .tk span{display:block;width:100%;box-sizing:border-box;line-height:1.15;padding:3px 0;margin-top:0;background:#333c57;color:#fff;font-weight:700;font-size:clamp(8px,1.2vw,13px);letter-spacing:0;text-shadow:none;box-shadow:none}
   .tk.on{background:#333c57;color:#ffcd75;box-shadow:0 0 0 3px #ffcd75}
   #tkInfo{flex:1;min-width:0;text-align:left;font-size:clamp(9px,1.35vw,13px);color:#c8d3e6;display:flex;flex-direction:column;gap:4px;justify-content:space-between;padding:clamp(6px,1.2vw,12px) clamp(8px,1.4vw,14px);background:#1a1c2c;box-shadow:0 0 0 2px #333c57}
   #tkInfo h2{margin:0;font-size:clamp(14px,2.4vw,22px);color:#ffcd75;letter-spacing:2px}
@@ -134,19 +157,21 @@
   <div id="menu" class="overlay">
     <div id="sndSel"><button id="sndBgm"></button><button id="sndSfx"></button></div>
     <div id="langSel"><button data-lang="en">EN</button><button data-lang="ko">한국어</button><button data-lang="ja">日本語</button></div>
-    <canvas id="logo" width="256" height="84"></canvas>
+    <div id="logoWrap"><div id="logoBox"><img id="logoSh" alt="" draggable="false"><div id="logoMove"><img id="logo" src="logo.webp" alt="PIXEL FORTRESS" draggable="false"><div id="logoShine"></div></div></div><canvas id="duel" width="256" height="110"></canvas></div>
     <p data-i="tag"></p>
     <div class="row">
-      <button id="b1">1P vs CPU</button>
+      <div class="mbtn"><button id="b1" data-i="b1"></button><small data-i="cap1"></small></div>
       <!-- 2P 대전 버튼: 숨김 처리만 했습니다(기능은 그대로). 되돌리려면 아래 hidden 속성만 지우면 됩니다. -->
       <button id="b2" data-i="b2" hidden></button>
-      <button id="b3" data-i="b3"></button>
+      <div class="mbtn"><button id="b3" data-i="b3"></button><small data-i="cap3"></small></div>
     </div>
-    <div class="row mapsel"><button id="mapPrev" class="ghost">◀</button><span id="mapName"></span><button id="mapNext" class="ghost">▶</button><button id="mapRoll" class="ghost" data-i="mapRoll"></button></div>
-    <button id="howBtn" class="ghost" data-i="howBtn"></button>
+    <div class="menurow">
+      <div class="row mapsel"><button id="mapPrev" class="arrow">◀</button><span id="mapName"></span><button id="mapNext" class="arrow">▶</button><button id="mapRoll" class="mini" data-i="mapRoll"></button></div>
+      <button id="howBtn" class="mini how" data-i="howBtn"></button>
+    </div>
   </div>
   <div id="how" class="overlay hidden">
-    <h1>HOW TO PLAY</h1>
+    <h1 data-i="howTitle"></h1>
     <div class="howcols">
       <section class="howcol">
         <h3 data-i="hCtl"></h3>
@@ -161,7 +186,7 @@
         <div id="howTouch" class="grid touch-only">
           <div class="kk">◀ ▶</div><div data-i="hMove"></div>
           <div class="kk">▲ ▼</div><div data-i="hAim"></div>
-          <div class="kk">FIRE</div><div data-i="hFire"></div>
+          <div class="kk" data-i="fireBtn"></div><div data-i="hFire"></div>
           <div class="kk">1 2 3</div><div data-i="hWeapon"></div>
           <div class="kk">&#9786;</div><div data-i="hEmoT"></div>
           <div class="kk">&#9776;</div><div data-i="hMenu"></div>
@@ -181,13 +206,13 @@
     <button id="howClose" data-i="close"></button>
   </div>
   <div id="tsel" class="overlay hidden">
-    <h1 id="tselTitle">SELECT TANK</h1>
+    <h1 id="tselTitle"></h1>
     <div id="tselBody"><div id="tkGrid"></div><div id="tkInfo"></div></div>
     <div class="row"><button id="tselOk" data-i="tselOk"></button><button id="tselBack" class="ghost" data-i="back"></button></div>
     <p data-i="tselHint"></p>
   </div>
   <div id="lobby" class="overlay hidden">
-    <h1>ONLINE</h1>
+    <h1 data-i="lbTitle"></h1>
     <div class="row"><button id="lbHost" data-i="lbHost"></button></div>
     <p><span data-i="lbCode"></span> <b id="lobbyCode">-----</b></p>
     <p data-i="lbOr"></p>
@@ -212,7 +237,7 @@
   <button class="tb" id="tEmo"><canvas width="11" height="11"></canvas></button>
   <div id="tWeap"></div>
   <div id="tMoveRow"><button class="tb" data-k="ArrowLeft">&#9664;</button><button class="tb" data-k="ArrowRight">&#9654;</button></div>
-  <div id="tRight"><div id="tAng"><button class="tb" data-k="ArrowUp">&#9650;</button><button class="tb" data-k="ArrowDown">&#9660;</button></div><button class="tb" id="tFire" data-k="Space">FIRE</button></div>
+  <div id="tRight"><div id="tAng"><button class="tb" data-k="ArrowUp">&#9650;</button><button class="tb" data-k="ArrowDown">&#9660;</button></div><button class="tb" id="tFire" data-k="Space" data-i="fireBtn"></button></div>
 </div>
 <div id="rotate"><p data-i="rotate"></p></div>
 
@@ -282,7 +307,7 @@ const $ = id => document.getElementById(id);
 // HUD(캔버스)는 3x5 비트맵 폰트라 영문만 지원 → 영어 유지. HTML 메뉴·안내·메시지만 번역한다.
 const I18N = {
   ko: {
-    tag: '각도 · 파워 · 바람을 읽고 상대 탱크를 맞혀라!', b2: '2P 대전', b3: '온라인 대전', mapLbl: '맵: {0}', mapRandom: '랜덤', mapRoll: '↻ 다른 지형', howBtn: '게임 방법',
+    howTitle: '게임 방법', fireBtn: '발사', b1: '1P 대 CPU', lbTitle: '온라인 대전', stSpd: '속도', stDmg: '공격력', stAcc: '명중률', wn0: '기본탄', wn1: '대형탄', wn2: '삼연탄', wn3: '분열탄', wn4: '바운스탄', wn5: '관통탄', wn6: '수리', wn7: '핵탄', wn8: '저격탄', wn9: '연사탄', cap1: '혼자서 CPU와 대결', cap3: '친구와 온라인 대결', tag: '각도 · 파워 · 바람을 읽고 상대 탱크를 맞혀라!', b2: '2P 대전', b3: '온라인 대전', mapLbl: '맵: {0}', mapRandom: '랜덤', mapRoll: '↻ 다른 지형', howBtn: '게임 방법',
     hMove: '이동', hAim: '포신 각도', hFire: '누르면 충전 · 떼면 발사', hWeapon: '무기 선택 (탱크마다 다름)', hMenu: '메뉴', hSound: '효과음 / 배경음악 끄기',
     close: '닫기',
     rotate: '📱 화면을 가로로 돌려주세요',
@@ -308,7 +333,7 @@ const I18N = {
     map0: '초원', map1: '사막', map2: '설원', map3: '화산', map4: '달', map5: '하늘섬', map6: '협곡',
   },
   en: {
-    tag: 'Read the angle, power and wind — and hit the enemy tank!', b2: '2P Battle', b3: 'Online Battle', mapLbl: 'Map: {0}', mapRandom: 'Random', mapRoll: '↻ Reroll terrain', howBtn: 'How to Play',
+    howTitle: 'HOW TO PLAY', fireBtn: 'FIRE', b1: '1P vs CPU', lbTitle: 'ONLINE', stSpd: 'SPEED', stDmg: 'DAMAGE', stAcc: 'ACCURACY', wn0: 'NORMAL', wn1: 'BIG', wn2: 'TRIPLE', wn3: 'CLUSTER', wn4: 'BOUNCE', wn5: 'DRILL', wn6: 'REPAIR', wn7: 'NUKE', wn8: 'SNIPER', wn9: 'BURST', cap1: 'Solo vs the CPU', cap3: 'Battle a friend online', tag: 'Read the angle, power and wind — and hit the enemy tank!', b2: '2P Battle', b3: 'Online Battle', mapLbl: 'Map: {0}', mapRandom: 'Random', mapRoll: '↻ Reroll terrain', howBtn: 'How to Play',
     hMove: 'Move', hAim: 'Barrel angle', hFire: 'Hold to charge · release to fire', hWeapon: 'Select weapon (differs per tank)', hMenu: 'Menu', hSound: 'Toggle SFX / BGM',
     close: 'Close',
     rotate: '📱 Please rotate your device to landscape',
@@ -335,7 +360,7 @@ const I18N = {
     map0: 'Grassland', map1: 'Desert', map2: 'Snow Field', map3: 'Volcano', map4: 'Moon', map5: 'Sky Isles', map6: 'Canyon',
   },
   ja: {
-    tag: '角度・パワー・風を読んで、敵の戦車を撃ち抜け！', b2: '2P 対戦', b3: 'オンライン対戦', mapLbl: 'マップ: {0}', mapRandom: 'ランダム', mapRoll: '↻ 別の地形', howBtn: '遊び方',
+    howTitle: '遊び方', fireBtn: '発射', b1: '1P vs CPU', lbTitle: 'オンライン対戦', stSpd: '速度', stDmg: '攻撃力', stAcc: '命中率', wn0: '通常弾', wn1: '大型弾', wn2: '三連弾', wn3: '拡散弾', wn4: 'バウンド弾', wn5: 'ドリル弾', wn6: '修理', wn7: '核弾', wn8: '狙撃弾', wn9: '連射弾', cap1: '一人でCPUと対戦', cap3: '友達とオンライン対戦', tag: '角度・パワー・風を読んで、敵の戦車を撃ち抜け！', b2: '2P 対戦', b3: 'オンライン対戦', mapLbl: 'マップ: {0}', mapRandom: 'ランダム', mapRoll: '↻ 別の地形', howBtn: '遊び方',
     hMove: '移動', hAim: '砲身の角度', hFire: '押して溜め・離して発射', hWeapon: '武器選択（戦車ごとに異なる）', hMenu: 'メニュー', hSound: '効果音 / BGM のオン・オフ',
     close: '閉じる',
     rotate: '📱 画面を横向きにしてください',
@@ -1045,7 +1070,13 @@ function nextTankSelect() {
   if (!tselQueue.length) { $('tsel').classList.add('hidden'); const d = tselDone; tselDone = null; if (d) d(); return; }
   tselCur = sel[tselQueue[0].who]; renderTsel(); $('tsel').classList.remove('hidden');
 }
+let tselFixing = false;
 function renderTsel() {
+  if (!tselFixing) {                                        // 모든 탱크 중 가장 큰 정보 패널 높이로 고정(언어·화면 크기가 바뀌어도 동일)
+    tselFixing = true; const keep = tselCur, info = $('tkInfo'); info.style.boxSizing = 'border-box'; info.style.minHeight = '0'; let mx = 0;
+    for (let i = 0; i < TANKS.length; i++) { tselCur = i; renderTsel(); mx = Math.max(mx, info.getBoundingClientRect().height); }
+    tselCur = keep; info.style.minHeight = mx + 'px'; tselFixing = false;
+  }
   const it = tselQueue[0], T = TANKS[tselCur];
   $('tselTitle').textContent = T_(it.label);
   const g = $('tkGrid'); g.innerHTML = '';
@@ -1059,12 +1090,13 @@ function renderTsel() {
     g.appendChild(b);
   });
   const stat = (label, v, col, txt2) => `<div class="stat"><span>${label}</span><i><b style="width:${Math.round(clamp(v, 0, 1) * 100)}%;background:${col}"></b></i><em>${txt2}</em></div>`;
-  const chips = T.slots.map(([id, n], k) => `<span>${k + 1} ${WEAPONS[id].name}${n === Infinity ? '' : ' ×' + n}</span>`).join('');
+  const chips = T.slots.map(([id, n], k) => `<span>${k + 1} ${T_('wn' + id)}${n === Infinity ? '' : ' ×' + n}</span>`).join('');
   $('tkInfo').innerHTML =
     `<h2>${T.name} <small>${tkName(tselCur)}</small></h2><p>${tkDesc(tselCur)}</p>` +
-    stat('HP', T.hp / 140, '#5fcd4e', T.hp) + stat('SPEED', T.spd / 1.5, '#73eff7', '×' + T.spd) +
-    stat('DAMAGE', T.dmg / 1.3, '#ef7d57', '×' + T.dmg) + stat('ACCURACY', 1 - T.err / 5, '#ffcd75', T.err <= .5 ? 'S' : T.err <= 1.6 ? 'A' : T.err <= 2.6 ? 'B' : 'C') +
-    (T.regen ? `<p style="color:#5fcd4e">${T_('regen', T.regen)}</p>` : '') +
+    stat('HP', T.hp / 140, '#5fcd4e', T.hp) + stat(T_('stSpd'), T.spd / 1.5, '#73eff7', '×' + T.spd) +
+    stat(T_('stDmg'), T.dmg / 1.3, '#ef7d57', '×' + T.dmg) + stat(T_('stAcc'), 1 - T.err / 5, '#ffcd75', T.err <= .5 ? 'S' : T.err <= 1.6 ? 'A' : T.err <= 2.6 ? 'B' : 'C') +
+    `<p style="color:#5fcd4e${T.regen ? '' : ';visibility:hidden'}">${T_('regen', T.regen || 0)}</p>` +   // 회복 없는 탱크도 같은 줄을 비워 두어 패널 높이를 통일
+    
     `<div class="chips">${chips}</div>`;
 }
 function tselConfirm() {
@@ -1487,7 +1519,6 @@ const MTN = Array.from({ length: W }, (_, x) => ({
   a: Math.round(H * 0.5 + 14 * Math.sin(x / 37 + 1) + 7 * Math.sin(x / 13)),
   b: Math.round(H * 0.58 + 10 * Math.sin(x / 23 + 4) + 5 * Math.sin(x / 9 + 2)),
 }));
-const SPR = BASE_SPR;                  // 타이틀 로고용 (표준형 외형)
 function drawTankIcon(c2, type, pal, S) {   // 탱크 선택 화면용 아이콘 (포신 포함, 오른쪽을 향함)
   const T = TANKS[type], col = { c: pal.c, l: pal.l, d: pal.d, k: '#1a1c2c', w: '#566c86', e: '#ffffff' };
   c2.clearRect(0, 0, c2.canvas.width, c2.canvas.height);
@@ -1633,130 +1664,113 @@ function drawHUD() {
   }
 }
 
-// ---------- 타이틀 로고 (메인 화면) ----------
-const LOGO_FONT = {
-  P: ['11110', '10001', '10001', '11110', '10000', '10000', '10000'],
-  I: ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
-  X: ['10001', '10001', '01010', '00100', '01010', '10001', '10001'],
-  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
-  L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
-  F: ['11111', '10000', '10000', '11110', '10000', '10000', '10000'],
-  O: ['01110', '10001', '10001', '10001', '10001', '10001', '01110'],
-  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
-  T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
-  S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
-};
-const LOGO_W = 256, LOGO_H = 84;
-const LOGO_GOLD = ['#fff7cf', '#ffe9a8', '#ffcd75', '#ffb04a', '#ef7d57', '#d9553f', '#b13e53'];
-const LOGO_CYAN = ['#f0fdff', '#c4f6ff', '#73eff7', '#41c9e8', '#3b8fd8', '#3b5dc9', '#2b3a9a'];
-const LOGO_LINES = [
-  { text: 'PIXEL',    S: 3, y: 5,  cols: LOGO_CYAN, shadow: '#14205e', sd: 3, ol: 1 },
-  { text: 'FORTRESS', S: 4, y: 31, cols: LOGO_GOLD, shadow: '#5a1f3a', sd: 4, ol: 2 },
-];
-const lctx = $('logo').getContext('2d');
-let logoT0 = 0, logoWasMenu = false;
-function logoDisc(cx, cy, r, c) {
-  lctx.fillStyle = c; cx = Math.round(cx); cy = Math.round(cy);
-  for (let dy = -r; dy <= r; dy++) { const w = Math.floor(Math.sqrt(r * r - dy * dy + r * .5)); lctx.fillRect(cx - w, cy + dy, w * 2 + 1, 1); }
-}
-function ltxt(str, cx, y, col) {                                // 작은 3x5 폰트 (리본 문구)
-  str = String(str).toUpperCase(); const x0 = Math.round(cx - (str.length * 4 - 1) / 2);
-  for (const pass of [1, 0]) {
-    lctx.fillStyle = pass ? '#1a1c2c' : col;
-    for (let i = 0; i < str.length; i++) { const g = FONT[str[i]]; if (!g) continue;
-      for (let k = 0; k < 15; k++) if (g[k] === '1') lctx.fillRect(x0 + i * 4 + (k % 3) + pass, y + ((k / 3) | 0) + pass, 1, 1); }
+// ---------- 타이틀 로고 이미지 가공 ----------
+// 1) 검은 배경은 투명하게, 2) O·R·S 같은 속 빈 부분도 투명하게(배경이 보이게),
+// 3) 글자와 그림자를 색으로 갈라서 그림자를 더 멀리 다시 그린다. 글자 안의 가로줄(주사선)은 그대로 둔다.
+const LOGO_LINE_PULL = 20, LOGO_LINE_SPLIT = 250;              // PIXEL 줄을 아래로 당겨 두 줄 사이를 좁힌다(이미지 px; 250행은 두 줄 사이의 빈 곳)
+const LOGO_SHADOW_LEN = 26;                                     // 그림자 길이(오른쪽 아래 방향, 이미지 px). 틈 없이 이어진 한 덩어리로 그린다
+const LOGO_DEPTH = 10, LOGO_OUTLINE = 3, LOGO_TONE = [.93, .8, .66];   // 두께(이미지 px) / 외곽선 굵기 / 글자색을 눌러 묵직하게(R,G,B 배율)                 // 그림자 거리(이미지 가로 1856px 기준; 원본은 약 12px)
+(function () {
+  const im = $('logo');
+  function key() {
+    try {
+      const w = im.naturalWidth, h = im.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0);
+      const id = cx.getImageData(0, 0, w, h), d = id.data, N = w * h, L = new Uint8Array(N);
+      for (let y = LOGO_LINE_SPLIT - 1; y >= 0; y--) d.copyWithin((y + LOGO_LINE_PULL) * w * 4, y * w * 4, (y + 1) * w * 4);   // 위 줄(PIXEL)을 아래로 옮긴다
+      d.fill(0, 0, LOGO_LINE_PULL * w * 4);                                                                                  // 비워진 맨 위는 검정(=투명 처리됨)
+      for (let i = 0; i < N; i++) {                                                                       // 글자 = 밝고, 채도가 높거나 아주 밝은 흰색 픽셀 (그림자 = 채도 낮은 갈색 계열)
+        const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+        const shadowish = mx < 225 && (mx - mn) / mx < .65 && r >= g && g >= b;
+        L[i] = mx > 45 && !shadowish ? 1 : 0;
+      }
+      const GAP = 10;                                                                                      // 세로로 이 높이보다 좁은 틈(가로줄)은 글자로 메운다
+      for (let x = 0; x < w; x++) { let last = -1;
+        for (let y = 0; y < h; y++) { if (L[y * w + x]) { if (last >= 0 && y - last > 1 && y - last <= GAP) for (let k = last + 1; k < y; k++) L[k * w + x] = 1; last = y; } } }
+      // 마스크 도구: 팽창(dil) / 반전(inv) / 열기(open = 침식 후 팽창, 가장자리의 잔 찌꺼기를 지운다)
+      const dil = (m, R) => {
+        const t = new Uint8Array(N), o = new Uint8Array(N), pr = new Int32Array(Math.max(w, h) + 1);
+        for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) pr[x + 1] = pr[x] + m[y * w + x];
+          for (let x = 0; x < w; x++) t[y * w + x] = pr[Math.min(w, x + R + 1)] - pr[Math.max(0, x - R)] > 0 ? 1 : 0; }
+        for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) pr[y + 1] = pr[y] + t[y * w + x];
+          for (let y = 0; y < h; y++) o[y * w + x] = pr[Math.min(h, y + R + 1)] - pr[Math.max(0, y - R)] > 0 ? 1 : 0; }
+        return o;
+      };
+      const inv = m => { const o = new Uint8Array(N); for (let i = 0; i < N; i++) o[i] = m[i] ? 0 : 1; return o; };
+      L.set(dil(inv(dil(inv(L), 2)), 2));                                                                  // 글자 가장자리의 잔 찌꺼기 제거
+      // 두께(옆면): 글자를 오른쪽 아래로 1칸씩 민 자리. 가까운 절반은 밝은 벽돌색, 먼 절반은 어두운 색 — 줄무늬 없이 단순하게
+      const DEP = LOGO_DEPTH, D = new Uint8Array(N);
+      for (let k = DEP; k >= 1; k--) for (let y = 0; y + k < h; y++) for (let x = 0; x + k < w; x++) if (L[y * w + x]) D[(y + k) * w + x + k] = k;
+      const M = new Uint8Array(N); for (let i = 0; i < N; i++) M[i] = L[i] || D[i] ? 1 : 0;
+      const V = dil(M, LOGO_OUTLINE);                                                                      // 글자+두께+외곽선 전체 실루엣
+      // 그림자: 실루엣을 오른쪽 아래로 끌어 이어 붙인 한 덩어리(틈·줄무늬 없음), 반투명
+      const out = cx.createImageData(w, h), o = out.data, SH = new Uint8Array(N);
+      for (let k = 1; k <= LOGO_SHADOW_LEN; k++) for (let y = 0; y + k < h; y++) for (let x = 0; x + k < w; x++) if (V[y * w + x]) SH[(y + k) * w + x + k] = 1;
+      for (let i = 0; i < N; i++) if (SH[i] && !V[i]) { o[i * 4] = 18; o[i * 4 + 1] = 12; o[i * 4 + 2] = 10; o[i * 4 + 3] = 90; }
+      cx.putImageData(out, 0, 0); $('logoSh').src = cv.toDataURL('image/png');                              // 그림자 이미지(땅에 비치는 그림자, 고정)
+      const lo = cx.createImageData(w, h), q = lo.data;
+      for (let i = 0; i < N; i++) {
+        if (L[i]) { q[i * 4] = d[i * 4] * LOGO_TONE[0]; q[i * 4 + 1] = d[i * 4 + 1] * LOGO_TONE[1]; q[i * 4 + 2] = d[i * 4 + 2] * LOGO_TONE[2]; q[i * 4 + 3] = 255; }
+        else if (D[i]) { const near = D[i] <= DEP / 2; q[i * 4] = near ? 122 : 74; q[i * 4 + 1] = near ? 42 : 24; q[i * 4 + 2] = near ? 20 : 12; q[i * 4 + 3] = 255; }
+        else if (V[i]) { q[i * 4] = 22; q[i * 4 + 1] = 7; q[i * 4 + 2] = 4; q[i * 4 + 3] = 255; }
+      }
+      cx.putImageData(lo, 0, 0); im.src = cv.toDataURL('image/png');
+      const sh = $('logoShine'); sh.style.webkitMaskImage = sh.style.maskImage = 'url(' + im.src + ')';                 // 빛줄기를 글자 모양 안에만 보이게 한다
+    } catch (e) { im.style.mixBlendMode = 'screen'; }                                                       // file:// 등에서 읽기가 막히면 합성으로 대신한다
   }
+  if (im.complete && im.naturalWidth) key(); else im.addEventListener('load', key, { once: true });
+})();
+
+// ---------- 타이틀 탱크 포격전 (로고 아래 캔버스) ----------
+const duelCtx = $('duel').getContext('2d'), SPR = BASE_SPR;     // SPR: 표준형 탱크 외형
+function duelDisc(cx, cy, r, c) {
+  duelCtx.fillStyle = c; cx = Math.round(cx); cy = Math.round(cy);
+  for (let dy = -r; dy <= r; dy++) { const w = Math.floor(Math.sqrt(r * r - dy * dy + r * .5)); duelCtx.fillRect(cx - w, cy + dy, w * 2 + 1, 1); }
 }
-function logoTank(x, tb, pal, flip, recoil) {                   // 11x7 스프라이트를 2배로, flip=true면 좌우 반전
-  const col = { c: pal.c, l: pal.l, d: pal.d, k: '#1a1c2c', w: '#566c86', e: '#fff' };
+function duelTank(x, tb, pal, flip, recoil) {                   // 11x7 스프라이트를 2배로, flip=true면 좌우 반전
+  const c = duelCtx, col = { c: pal.c, l: pal.l, d: pal.d, k: '#1a1c2c', w: '#566c86', e: '#fff' };
   const px = x + 11, py = tb - 14 + 4, dir = flip ? -1 : 1;
   for (let i = 0; i < 6; i++) {                                 // 포신 (45도, 반동 시 뒤로)
     const k = i * 1.4 - recoil, bx = Math.round(px + dir * k), by = Math.round(py - k);
-    lctx.fillStyle = '#1a1c2c'; lctx.fillRect(bx - 2, by - 2, 5, 5);
-    lctx.fillStyle = '#9aa7bd'; lctx.fillRect(bx - 1, by - 1, 3, 3);
+    c.fillStyle = '#1a1c2c'; c.fillRect(bx - 2, by - 2, 5, 5);
+    c.fillStyle = '#9aa7bd'; c.fillRect(bx - 1, by - 1, 3, 3);
   }
   for (let j = 0; j < SPR.length; j++) for (let i = 0; i < 11; i++) {
     const ch = SPR[j][flip ? 10 - i : i]; if (ch === '.') continue;
-    lctx.fillStyle = col[ch]; lctx.fillRect(x + i * 2, tb - 14 + j * 2, 2, 2);
+    c.fillStyle = col[ch]; c.fillRect(x + i * 2, tb - 14 + j * 2, 2, 2);
   }
 }
-function drawLogo(now) {
-  const c = lctx, t = now / 1000;
-  if (!logoWasMenu) { logoT0 = t; logoWasMenu = true; }           // 메인 화면이 열릴 때마다 리본 펼침을 다시 재생
-  const te = t - logoT0;
-  c.clearRect(0, 0, LOGO_W, LOGO_H);
-
-  // 3) 포격전 타이밍 (5초 주기) — 착탄 순간 글자가 흔들린다
-  const T = 5, ph = t % T, TB = 82, LX = 2, RX = 232;
-  const IMPACTS = [[1.22, 243], [3.72, 13]];
-  const jolt = px => { let j = 0; for (const [ip, ix] of IMPACTS) { const dt = ph - ip - Math.abs(px - ix) / 700; if (dt > 0 && dt < 1.2) j += Math.sin(dt * 30) * 3 * Math.exp(-dt * 5); } return Math.round(j); };
-
-  // 4) 글자 도트 수집 (기울임 + 물결 + 착탄 흔들림)
-  const pts = []; let gi = 0;
-  for (const ln of LOGO_LINES) {
-    const S = ln.S; let cols = -1; for (const ch of ln.text) cols += 6;
-    const x0 = Math.round((LOGO_W - cols * S) / 2); let cx = 0;
-    [...ln.text].forEach(ch => {
-      const g = LOGO_FONT[ch]; gi++;
-      {
-        const lcx = x0 + (cx + 2.5) * S;
-        const wob = Math.round(Math.sin(t * 3 + gi * .6)), yo = wob + jolt(lcx);
-        for (let r = 0; r < 7; r++) { const sl = Math.round((6 - r) * S * .12);
-          for (let q = 0; q < 5; q++) if (g[r][q] === '1') pts.push({ x: x0 + (cx + q) * S + sl, y: ln.y + r * S + yo, r, ln }); }
-      }
-      cx += 6;
-    });
-  }
-  for (const ln of LOGO_LINES) {
-    const mine = pts.filter(p => p.ln === ln), S = ln.S;
-    c.fillStyle = ln.shadow; for (const p of mine) for (let d = 1; d <= ln.sd; d++) c.fillRect(p.x + d, p.y + d, S, S);           // 입체 그림자
-    c.fillStyle = '#1a1c2c'; const o = ln.ol;                                                                                      // 외곽선
-    for (const p of mine) for (const [ox, oy] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, o], [-o, o], [o, -o]]) c.fillRect(p.x + ox, p.y + oy, S, S);
-  }
-  const sweep = ((t * 70) % (LOGO_W + 140)) - 70;                                                                                  // 지나가는 빛줄기
-  for (const p of pts) {
-    const dd = Math.abs(p.x + p.y * .8 - sweep);
-    c.fillStyle = dd < 5 ? '#ffffff' : dd < 9 ? '#fff8dc' : p.ln.cols[p.r];
-    c.fillRect(p.x, p.y, p.ln.S, p.ln.S);
-  }
-
-  // 5) 리본 (등장 후 가운데서 펼쳐짐)
-  const rb = Math.min(1, Math.max(0, (te - .1) / .4));
-  if (rb > 0) {
-    const half = Math.round(40 * rb), ry = 67;
-    c.fillStyle = '#1a1c2c'; c.fillRect(128 - half - 8, ry + 2, 8, 9); c.fillRect(128 + half, ry + 2, 8, 9); c.fillRect(128 - half - 1, ry - 1, half * 2 + 2, 13);
-    c.fillStyle = '#7a2a40'; c.fillRect(128 - half - 7, ry + 3, 7, 7); c.fillRect(128 + half, ry + 3, 7, 7);
-    c.fillStyle = '#b13e53'; c.fillRect(128 - half, ry, half * 2, 11); c.fillStyle = '#d9553f'; c.fillRect(128 - half, ry, half * 2, 2);
-    if (rb >= 1) ltxt('TANK ARTILLERY', 128, ry + 3, '#fff1a8');
-  }
-
-  // 6) 반짝이
-  for (let k = 0; k < 9; k++) {
-    if (Math.sin(t * 2.2 + k * 1.9) < .55) continue;
-    const sx = Math.round(20 + ((k * 53 + 17) % 216)), sy = Math.round(2 + ((k * 29) % 56));
-    c.fillStyle = '#fff'; c.fillRect(sx, sy - 2, 1, 5); c.fillRect(sx - 2, sy, 5, 1);
-  }
-
-  // 7) 양쪽 탱크의 포격전
+function drawDuel(now) {
+  const c = duelCtx, t = now / 1000, W = 256, H = 110;
+  c.clearRect(0, 0, W, H);
+  const T = 5, ph = t % T, TB = 108, LX = 2, RX = 232, DY = TB - 82;       // 5초 주기
+  let jy = 0, jx = 0; for (const [ip] of [[1.32], [3.82]]) { const dt = ph - ip; if (dt > 0 && dt < 1.4) { const e = Math.exp(-dt * 4.2); jy += Math.sin(dt * 32) * 4 * e; jx += Math.sin(dt * 26 + 1) * 2 * e; } }   // 착탄 순간 글자가 흔들린다(그림자는 고정)
+  const kx = $('logoWrap').offsetWidth / 256;
+  $('logoMove').style.transform = (jx || jy) ? 'translate(' + (jx * kx).toFixed(1) + 'px,' + (jy * kx).toFixed(1) + 'px)' : '';
+  $('logoSh').style.transform = jx ? 'translateX(' + (jx * kx).toFixed(1) + 'px)' : '';          // 그림자는 좌우로만 글자와 같이 움직인다(상하는 고정)
   const lRec = ph < .25 ? 2 * (1 - ph / .25) : 0, rRec = (ph > 2.5 && ph < 2.75) ? 2 * (1 - (ph - 2.5) / .25) : 0;
-  logoTank(LX, TB, PALS[0], false, lRec); logoTank(RX, TB, PALS[1], true, rRec);
-  const shot = (p0, x0s, x1s, mx, my) => {                                                       // p0: 발사 시각
+  // 포탄을 맞은 탱크만 반응한다 — 글자와는 다른 움직임: 맞은 반대 방향으로 밀렸다가 돌아오고, 통통 튀며 잔떨림이 있다(포탄이 닿는 순간: 오른쪽 1.32초, 왼쪽 3.82초)
+  const hit = (ip, dir) => { const dt = ph - ip; if (dt <= 0 || dt >= 1) return [0, 0];
+    return [dir * 4 * Math.exp(-dt * 6) + Math.sin(dt * 60) * 1.2 * Math.exp(-dt * 7), -Math.abs(Math.sin(dt * 17)) * 4 * Math.exp(-dt * 4.5)]; };
+  const [lx, ly] = hit(3.82, -1), [rx, ry] = hit(1.32, 1);
+  duelTank(LX + lx, TB + ly, PALS[0], false, lRec); duelTank(RX + rx, TB + ry, PALS[1], true, rRec);
+  const shot = (p0, x0s, x1s, mx, my) => {                                  // p0: 발사 시각
     const f = ph - p0;
-    if (f >= 0 && f < .12) { logoDisc(mx, my, 3, '#fff1a8'); logoDisc(mx, my, 1, '#ffffff'); }  // 포구 화염
-    const s = (ph - p0 - .1) / 1.1, yy = k => 64 + 10 * k - 66 * 4 * k * (1 - k);
+    if (f >= 0 && f < .12) { duelDisc(mx, my, 3, '#fff1a8'); duelDisc(mx, my, 1, '#ffffff'); }   // 포구 화염
+    const s = (ph - p0 - .1) / 1.1, yy = k => 64 + DY + 10 * k - 66 * 4 * k * (1 - k);
     if (s >= 0 && s <= 1) {
       const x = x0s + (x1s - x0s) * s, y = yy(s);
       for (let k = 1; k <= 5; k++) { const ss = Math.max(0, s - k * .03); c.fillStyle = 'rgba(255,241,168,' + (.8 - k * .14) + ')'; c.fillRect(Math.round(x0s + (x1s - x0s) * ss), Math.round(yy(ss)), 1, 1); }
       c.fillStyle = '#1a1c2c'; c.fillRect(Math.round(x) - 2, Math.round(y) - 2, 5, 5);
       c.fillStyle = '#ffcd75'; c.fillRect(Math.round(x) - 1, Math.round(y) - 1, 3, 3); c.fillStyle = '#fff'; c.fillRect(Math.round(x) - 1, Math.round(y) - 1, 1, 1);
     }
-    const e = (ph - p0 - 1.2) / .5;                                                                // 착탄 폭발 + 파편
+    const e = (ph - p0 - 1.2) / .5;                                         // 착탄 폭발 + 파편
     if (e >= 0 && e <= 1) {
-      logoDisc(x1s, 74, Math.round(3 + e * 9), e < .5 ? '#fff1a8' : '#ef7d57'); logoDisc(x1s, 74, Math.round(e * 5), '#ffffff');
-      for (let k = 0; k < 10; k++) { const a = k * .63, r = e * 20 + 4; c.fillStyle = k % 2 ? '#ffcd75' : '#ef4040'; c.fillRect(Math.round(x1s + Math.cos(a) * r), Math.round(74 + Math.sin(a) * r), 2, 2); }
+      duelDisc(x1s, 74 + DY, Math.round(3 + e * 9), e < .5 ? '#fff1a8' : '#ef7d57'); duelDisc(x1s, 74 + DY, Math.round(e * 5), '#ffffff');
+      for (let k = 0; k < 10; k++) { const a = k * .63, r = e * 20 + 4; c.fillStyle = k % 2 ? '#ffcd75' : '#ef4040'; c.fillRect(Math.round(x1s + Math.cos(a) * r), Math.round(74 + DY + Math.sin(a) * r), 2, 2); }
     }
   };
-  shot(.12, 22, 243, 22, 64); shot(2.62, 235, 13, 235, 64);
+  shot(.12, 22, 243, 22, 64 + DY); shot(2.62, 235, 13, 235, 64 + DY);
 }
 
 document.querySelectorAll('#langSel button').forEach(b => { b.onclick = () => { applyLang(b.dataset.lang); sfx.blip(); }; });
@@ -1887,7 +1901,7 @@ function frame(now) {
   $('emoBtn').style.display = (inGame() && !menuOpen) ? 'block' : 'none';
   if (emoOpen && !inGame()) toggleEmo(false);
   draw();
-  if (state === 'menu') drawLogo(now); else logoWasMenu = false;          // 메인 화면 타이틀 로고 (메뉴로 돌아올 때마다 등장 연출 재생)
+  if (state === 'menu') drawDuel(now);                       // 타이틀 화면의 탱크 포격전
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
