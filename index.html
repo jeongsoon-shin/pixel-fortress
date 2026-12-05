@@ -42,6 +42,12 @@
   @media (max-height:460px){#logoWrap{width:min(46%,380px)}}
   .mapsel{align-items:center;gap:6px;color:#ffcd75;font-weight:700;font-size:clamp(12px,1.8vw,17px)}
   .mapsel span{min-width:9em;text-align:center}
+  .diffsel{display:flex;align-items:center;justify-content:center;gap:8px;color:#ffcd75;font-weight:700;font-size:clamp(11px,1.6vw,15px);text-shadow:0 2px 0 #1a1c2c}
+  .diffsel[hidden]{display:none}
+  button.seg{background:#333c57;color:#c8d3e6;box-shadow:0 2px 0 #1a1c2c;font-size:clamp(10px,1.4vw,13px);padding:4px 11px}
+  button.seg:hover{background:#566c86;color:#fff}
+  button.seg.on{background:#ffcd75;color:#1a1c2c}
+  button.seg:active{transform:translateY(2px);box-shadow:none}
   /* ---- 메뉴 영역 정리: 주 버튼(설명 포함) / 맵 선택 패널 / 보조 버튼 ---- */
   .mbtn{display:flex;flex-direction:column;align-items:center;gap:6px}
   .mbtn small{font-size:clamp(9px,1.25vw,12px);color:#b8c4dc;text-shadow:0 2px 0 #1a1c2c;letter-spacing:.02em}
@@ -60,6 +66,7 @@
   .grid.wp{grid-template-columns:repeat(4,auto);gap:6px 18px;text-align:center;color:#ffcd75}
   #tsel{gap:16px}
   #tsel h1{font-size:38px}
+  @media (max-height:460px){#tsel{gap:8px}#tsel h1{font-size:30px}button.seg{padding:3px 9px}}
   #tselBody{display:flex;gap:18px;align-items:stretch;width:90%;justify-content:center;margin:0}
   #tkGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:8px;flex:0 0 35%}
   .tk{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:0;overflow:hidden;font-size:clamp(9px,1.4vw,13px);background:#1a1c2c;color:#c8d3e6;box-shadow:0 0 0 2px #333c57;transform:none}
@@ -208,6 +215,7 @@
   <div id="tsel" class="overlay hidden">
     <h1 id="tselTitle"></h1>
     <div id="tselBody"><div id="tkGrid"></div><div id="tkInfo"></div></div>
+    <div id="tselDiff" class="diffsel" hidden><span data-i="diffLbl"></span><button class="seg" data-d="0" data-i="diff0"></button><button class="seg" data-d="1" data-i="diff1"></button><button class="seg" data-d="2" data-i="diff2"></button></div>
     <div class="row"><button id="tselOk" data-i="tselOk"></button><button id="tselBack" class="ghost" data-i="back"></button></div>
     <p data-i="tselHint"></p>
   </div>
@@ -307,14 +315,14 @@ const $ = id => document.getElementById(id);
 // HUD(캔버스)는 3x5 비트맵 폰트라 영문만 지원 → 영어 유지. HTML 메뉴·안내·메시지만 번역한다.
 const I18N = {
   ko: {
-    howTitle: '게임 방법', fireBtn: '발사', b1: '1P 대 CPU', lbTitle: '온라인 대전', stSpd: '속도', stDmg: '공격력', stAcc: '명중률', wn0: '기본탄', wn1: '대형탄', wn2: '삼연탄', wn3: '분열탄', wn4: '바운스탄', wn5: '관통탄', wn6: '수리', wn7: '핵탄', wn8: '저격탄', wn9: '연사탄', cap1: '혼자서 CPU와 대결', cap3: '친구와 온라인 대결', tag: '각도 · 파워 · 바람을 읽고 상대 탱크를 맞혀라!', b2: '2P 대전', b3: '온라인 대전', mapLbl: '맵: {0}', mapRandom: '랜덤', mapRoll: '↻ 다른 지형', howBtn: '게임 방법',
+    howTitle: '게임 방법', fireBtn: '발사', b1: '1P 대 CPU', lbTitle: '온라인 대전', stSpd: '속도', stDmg: '공격력', stAcc: '명중률', wn0: '기본탄', wn1: '대형탄', wn2: '삼연탄', wn3: '분열탄', wn4: '바운스탄', wn5: '관통탄', wn6: '수리', wn7: '핵탄', wn8: '저격탄', wn9: '연사탄', diffLbl: 'CPU 난이도', diff0: '하', diff1: '중', diff2: '상', cap1: '혼자서 CPU와 대결', cap3: '친구와 온라인 대결', tag: '각도 · 파워 · 바람을 읽고 상대 탱크를 맞혀라!', b2: '2P 대전', b3: '온라인 대전', mapLbl: '맵: {0}', mapRandom: '랜덤', mapRoll: '↻ 다른 지형', howBtn: '게임 방법',
     hMove: '이동', hAim: '포신 각도', hFire: '누르면 충전 · 떼면 발사', hWeapon: '무기 선택 (탱크마다 다름)', hMenu: '메뉴', hSound: '효과음 / 배경음악 끄기',
     close: '닫기',
     rotate: '📱 화면을 가로로 돌려주세요',
     hCtl: '조작', hTips: '팁', hEmoT: '이모티콘 열기 → 탭해서 선택',
     hTip1: '바람과 거리를 읽고 각도와 파워를 맞추세요',
     hTip2: '높은 곳에서 쏘면 유리하고, 한 자리에 오래 있으면 불리합니다',
-    hTip3: '보급 상자를 먹으면 수리·탄약·파워업!',
+    hTip3: '보급 상자를 먹으면 수리·탄약·파워업·보호막!',
     hTip4: '강철 벽은 못 부수고, 공중 섬은 부술 수 있습니다',
     sndBgm: '배경음 {0}', sndSfx: '효과음 {0}', on: '켜짐', off: '꺼짐',
     hEmo: '이모티콘 열기 → 1~8 키 또는 탭으로 선택',
@@ -333,14 +341,14 @@ const I18N = {
     map0: '초원', map1: '사막', map2: '설원', map3: '화산', map4: '달', map5: '하늘섬', map6: '협곡',
   },
   en: {
-    howTitle: 'HOW TO PLAY', fireBtn: 'FIRE', b1: '1P vs CPU', lbTitle: 'ONLINE', stSpd: 'SPEED', stDmg: 'DAMAGE', stAcc: 'ACCURACY', wn0: 'NORMAL', wn1: 'BIG', wn2: 'TRIPLE', wn3: 'CLUSTER', wn4: 'BOUNCE', wn5: 'DRILL', wn6: 'REPAIR', wn7: 'NUKE', wn8: 'SNIPER', wn9: 'BURST', cap1: 'Solo vs the CPU', cap3: 'Battle a friend online', tag: 'Read the angle, power and wind — and hit the enemy tank!', b2: '2P Battle', b3: 'Online Battle', mapLbl: 'Map: {0}', mapRandom: 'Random', mapRoll: '↻ Reroll terrain', howBtn: 'How to Play',
+    howTitle: 'HOW TO PLAY', fireBtn: 'FIRE', b1: '1P vs CPU', lbTitle: 'ONLINE', stSpd: 'SPEED', stDmg: 'DAMAGE', stAcc: 'ACCURACY', wn0: 'NORMAL', wn1: 'BIG', wn2: 'TRIPLE', wn3: 'CLUSTER', wn4: 'BOUNCE', wn5: 'DRILL', wn6: 'REPAIR', wn7: 'NUKE', wn8: 'SNIPER', wn9: 'BURST', diffLbl: 'CPU level', diff0: 'Easy', diff1: 'Normal', diff2: 'Hard', cap1: 'Solo vs the CPU', cap3: 'Battle a friend online', tag: 'Read the angle, power and wind — and hit the enemy tank!', b2: '2P Battle', b3: 'Online Battle', mapLbl: 'Map: {0}', mapRandom: 'Random', mapRoll: '↻ Reroll terrain', howBtn: 'How to Play',
     hMove: 'Move', hAim: 'Barrel angle', hFire: 'Hold to charge · release to fire', hWeapon: 'Select weapon (differs per tank)', hMenu: 'Menu', hSound: 'Toggle SFX / BGM',
     close: 'Close',
     rotate: '📱 Please rotate your device to landscape',
     hCtl: 'Controls', hTips: 'Tips', hEmoT: 'Open emotes → tap to pick',
     hTip1: 'Read the wind and distance, then set angle and power',
     hTip2: 'Shooting from high ground is stronger; staying still is risky',
-    hTip3: 'Grab supply crates for repair, ammo or power-ups',
+    hTip3: 'Grab supply crates for repair, ammo, power-ups or a shield',
     hTip4: "Steel walls can't be destroyed; floating islands can",
     sndBgm: 'BGM {0}', sndSfx: 'SFX {0}', on: 'ON', off: 'OFF',
     hEmo: 'Open emotes → pick with 1–8 or tap',
@@ -360,14 +368,14 @@ const I18N = {
     map0: 'Grassland', map1: 'Desert', map2: 'Snow Field', map3: 'Volcano', map4: 'Moon', map5: 'Sky Isles', map6: 'Canyon',
   },
   ja: {
-    howTitle: '遊び方', fireBtn: '発射', b1: '1P vs CPU', lbTitle: 'オンライン対戦', stSpd: '速度', stDmg: '攻撃力', stAcc: '命中率', wn0: '通常弾', wn1: '大型弾', wn2: '三連弾', wn3: '拡散弾', wn4: 'バウンド弾', wn5: 'ドリル弾', wn6: '修理', wn7: '核弾', wn8: '狙撃弾', wn9: '連射弾', cap1: '一人でCPUと対戦', cap3: '友達とオンライン対戦', tag: '角度・パワー・風を読んで、敵の戦車を撃ち抜け！', b2: '2P 対戦', b3: 'オンライン対戦', mapLbl: 'マップ: {0}', mapRandom: 'ランダム', mapRoll: '↻ 別の地形', howBtn: '遊び方',
+    howTitle: '遊び方', fireBtn: '発射', b1: '1P vs CPU', lbTitle: 'オンライン対戦', stSpd: '速度', stDmg: '攻撃力', stAcc: '命中率', wn0: '通常弾', wn1: '大型弾', wn2: '三連弾', wn3: '拡散弾', wn4: 'バウンド弾', wn5: 'ドリル弾', wn6: '修理', wn7: '核弾', wn8: '狙撃弾', wn9: '連射弾', diffLbl: 'CPU強さ', diff0: '弱', diff1: '中', diff2: '強', cap1: '一人でCPUと対戦', cap3: '友達とオンライン対戦', tag: '角度・パワー・風を読んで、敵の戦車を撃ち抜け！', b2: '2P 対戦', b3: 'オンライン対戦', mapLbl: 'マップ: {0}', mapRandom: 'ランダム', mapRoll: '↻ 別の地形', howBtn: '遊び方',
     hMove: '移動', hAim: '砲身の角度', hFire: '押して溜め・離して発射', hWeapon: '武器選択（戦車ごとに異なる）', hMenu: 'メニュー', hSound: '効果音 / BGM のオン・オフ',
     close: '閉じる',
     rotate: '📱 画面を横向きにしてください',
     hCtl: '操作', hTips: 'ヒント', hEmoT: 'エモートを開く → タップで選択',
     hTip1: '風と距離を読んで、角度とパワーを合わせよう',
     hTip2: '高所から撃つと有利、同じ場所に居続けると不利',
-    hTip3: '補給ボックスで修理・弾薬・パワーアップ',
+    hTip3: '補給ボックスで修理・弾薬・パワーアップ・シールド',
     hTip4: '鋼鉄の壁は壊せず、空中の島は壊せる',
     sndBgm: 'BGM {0}', sndSfx: '効果音 {0}', on: 'オン', off: 'オフ',
     hEmo: 'エモートを開く → 1〜8 キーかタップで選択',
@@ -399,8 +407,9 @@ function applyLang(l) {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => { el.innerHTML = T_(el.dataset.i); });
   document.querySelectorAll('#langSel button').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
-  updateMapLabel(); updateSoundButtons();
+  updateMapLabel(); updateSoundButtons(); updateDiff();
 }
+function updateDiff() { document.querySelectorAll('button.seg').forEach(b => b.classList.toggle('on', +b.dataset.d === aiLv)); }
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rgb = (r, g, b) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
@@ -546,8 +555,25 @@ function genTerrain(tid = themeId) {
     }
   };
   if (theme.shape === 'sky') addIsland(160, 120, 34, 10);               // 협곡 중앙의 발판
+  // 장애물 0: 중앙의 큰 바위 (9). 크기는 매번 무작위. 폭발 중심부만 깎여서 잘 안 부서지고, 걸어서는 못 넘는다 (협곡·화산 맵은 이미 가운데가 막혀 있어 제외)
+  let bigRock = false;
+  if (theme.shape !== 'sky' && theme.shape !== 'volcano') {
+    const rw = Math.round(rnd(22, 42)), rh = Math.round(rnd(10, 24)), rcx = Math.round(rnd(148, 172)), x0 = rcx - (rw >> 1), x1 = rcx + (rw >> 1);
+    const seedA = rnd(0, 6.28), seedB = rnd(0, 6.28);
+    let base = H; for (let x = x0; x <= x1; x++) base = Math.min(base, hs[x]);
+    const ref = Math.min(base, hs[45], hs[275]);
+    const minTop = Math.min(hs[45], hs[275]) - 34;                                  // 양쪽 탱크가 서 있는 높이보다도 확실히 솟도록 기준을 잡는다
+    if (base < VOID) {
+      for (let x = x0; x <= x1; x++) {
+        const d = (x - rcx) / (rw / 2), prof = Math.pow(Math.max(0, 1 - d * d), .6);            // 둥글고 약간 각진 덩어리
+        const top = Math.round(ref - rh * prof + 2.2 * Math.sin(x * .9 + seedA) + 1.6 * Math.sin(x * .37 + seedB));
+        for (let y = Math.max(54, minTop, top); y < hs[x] + 3 && y < H; y++) mask[y * W + x] = 9;      // 높이 상한: HUD를 가리지 않고, 양쪽 탱크 지면보다 34px 넘게는 솟지 않아 포탄이 넘어갈 수 있다
+      }
+      bigRock = true;
+    }
+  }
   // 장애물 1: 파괴할 수 없는 강철 벽 (직선 사격을 막는다)
-  if (Math.random() < theme.wall) {
+  if (!bigRock && Math.random() < theme.wall) {
     const wx = Math.round(rnd(140, 178)), ww = 4, hh = Math.round(rnd(26, 40));
     let base = H; for (let x = wx; x < wx + ww; x++) base = Math.min(base, hs[x]);
     for (let x = wx; x < wx + ww; x++) for (let y = base - hh; y < Math.min(H, hs[x] + 10); y++) mask[y * W + x] = 5;
@@ -585,6 +611,7 @@ function genTerrain(tid = themeId) {
   }
   terrainDirty = true;
 }
+const ROCK_C = [hex('#a9b3c9'), hex('#6f7a90'), hex('#626d83'), hex('#444d62')];   // 큰 바위: 윗면 / 바탕 두 톤 / 갈라진 틈
 function buildTerrain() {
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const m = mask[y * W + x], ch = (x + y) & 1; let c = 0;
@@ -592,6 +619,7 @@ function buildTerrain() {
     else if (m === 2 || m === 7) c = (y > 0 && mask[(y - 1) * W + x] === 0) ? PAL.grass1 : PAL.grass2;
     else if (m === 3 || m === 8) c = ch ? PAL.burnA : PAL.burnB;
     else if (m === 4) c = ch ? PAL.stoneA : PAL.stoneB;
+    else if (m === 9) c = (y > 0 && mask[(y - 1) * W + x] !== 9) ? ROCK_C[0] : (((x * 7 + y * 13) % 11 === 0 || (x + y * 3) % 17 === 0) ? ROCK_C[3] : ch ? ROCK_C[1] : ROCK_C[2]);
     else if (m === 5) c = (y > 0 && mask[(y - 1) * W + x] === 0) ? PAL.steelT : (y % 5 === 0 || (x + (((y / 5) | 0) & 1) * 2) % 4 === 0) ? PAL.steelD : PAL.steelA;
     px32[y * W + x] = c;
   }
@@ -613,6 +641,7 @@ function carveRaw(cx, cy, r) {
     for (let x = Math.max(0, Math.floor(cx - r - 2)); x <= Math.min(W - 1, Math.ceil(cx + r + 2)); x++) {
       const d = (x - cx) ** 2 + (y - cy) ** 2, i = y * W + x;
       if (mask[i] === 5) continue;          // 강철은 파괴 불가
+      if (mask[i] === 9) { if (d <= r2 * .2) mask[i] = 0; continue; }     // 큰 바위는 폭발 중심부(반지름 45%)만 깎임
       if (d <= r2) mask[i] = 0; else if (d <= o2 && mask[i] && mask[i] !== 4) mask[i] = mask[i] >= 6 ? 8 : 3;
     }
   terrainDirty = true;
@@ -682,7 +711,7 @@ function newPlayer(i) {
     x: Math.round(i ? rnd(262, 294) : rnd(26, 58)), y: 0, vy: 0, hp: ty.hp, maxHp: ty.hp, fuel: ty.fuel, maxFuel: ty.fuel, ang: 45, power: 50,
     dir: i ? -1 : 1, type: picks[i], spd: ty.spd, barrel: ty.barrel, slots: ty.slots.map(s => s[0]), ammo: WEAPONS.map(() => 0), alive: true,
     name: i ? (mode === 1 ? 'CPU' : 'P2') : 'P1', pal: PALS[i], ai: i === 1 && mode === 1,
-    boost: 0, still: 0, lastX: 0, seen: false,        // 파워업 배율 / 연속으로 안 움직인 횟수 / 지난 턴 시작 위치
+    boost: 0, shield: 0, still: 0, lastX: 0, seen: false,        // 파워업 배율 / 연속으로 안 움직인 횟수 / 지난 턴 시작 위치
   };
   for (const [id, n] of ty.slots) t.ammo[id] = n;
   t.w = t.slots[0];
@@ -831,6 +860,11 @@ function explodeFx(x, y, r) {       // 화면 연출만 (온라인에서 게스�
   for (let i = 0; i < r / 2; i++)
     addPart(x + rnd(-r / 2, r / 2), y + rnd(-r / 2, r / 2), rnd(-6, 6), rnd(-18, -4), rnd(.7, 1.4), 2 + ((Math.random() * 3) | 0), '#566c86', -8);
 }
+function shieldFx(t, ab, broke) {                                // 막은 만큼 파편 + 깨질 때 큰 파편
+  const n = broke ? 22 : 8;
+  for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), sp = rnd(15, broke ? 70 : 40); addPart(t.x + Math.cos(a) * 9, t.y - 4 + Math.sin(a) * 9, Math.cos(a) * sp, Math.sin(a) * sp, rnd(.3, .7), 1, i % 2 ? '#73eff7' : '#fff', 40); }
+  t.shieldHit = .25;
+}
 function explode(x, y, r, dmg) {
   carve(x, y, r); sfx.boom(r); explodeFx(x, y, r); qev({ k: 'fx', x, y, r });
   { const a = Math.floor(x - r - 14), b = Math.ceil(x + r + 14); slumpTerrain(a, b); qev({ k: 'slump', a, b }); }     // 구덩이 벽이 무너져 완만해짐
@@ -840,7 +874,11 @@ function explode(x, y, r, dmg) {
     if (!t.alive) continue;
     const d = Math.hypot(t.x - x, t.y - 3 - y);
     if (d < r + TANK_R) {
-      const dm = Math.round(dmg * (1 - d / (r + TANK_R)) * (1 + Math.min(3, t.still || 0) * .12));      // 가만히 있으면 거리를 읽혀 최대 +36%
+      let dm = Math.round(dmg * (1 - d / (r + TANK_R)) * (1 + Math.min(3, t.still || 0) * .12));      // 가만히 있으면 거리를 읽혀 최대 +36%
+      if (dm > 0 && t.shield > 0) {                                // 보호막이 먼저 피해를 흡수
+        const ab = Math.min(t.shield, dm); t.shield -= ab; dm -= ab; shieldFx(t, ab, t.shield <= 0);
+        if (dm <= 0) addText({ x: t.x, y: t.y - 16, t: 'BLOCK', life: 1.2, c: '#73eff7' });
+      }
       if (dm > 0) {
         t.hp -= dm; addText({ x: t.x, y: t.y - 16, t: '-' + dm, life: 1.2 }); sfx.hit(); cpuReact(t);
         if (t.hp <= 0) killTank(t);
@@ -868,6 +906,13 @@ function simulate(sx, sy, vx, vy, w, foe, gm = 1, wm = 1) {
   }
   return { x: sx, y: sy };
 }
+// CPU 난이도: 값이 클수록 못한다. (각도 오차 ±도 / 파워 오차 ±% / 크게 빗나갈 확률 / 그때 추가 오차)
+const AI_LV = [                                                   // 0 하(쉬움) / 1 중(보통) / 2 상(어려움)
+  { ang: 3.6, pwr: 9, slipP: .4, slipA: 8, slipPw: 18 },
+  { ang: 2.2, pwr: 6, slipP: .25, slipA: 5, slipPw: 12 },
+  { ang: 1.2, pwr: 3, slipP: 0, slipA: 0, slipPw: 0 },
+];
+let aiLv = 1; try { const v = +localStorage.getItem('pf-diff'); if (v >= 0 && v <= 2 && localStorage.getItem('pf-diff') !== null) aiLv = v; } catch (e) {}
 function aiPlan(me, foe) {
   me.dir = foe.x > me.x ? 1 : -1;
   const tx = foe.x, ty = foe.y - 3;
@@ -885,8 +930,10 @@ function aiPlan(me, foe) {
       if (!best || sc < best.sc) best = { a, p, d, sc };
     }
   }
-  best.a = clamp(best.a + rnd(-1.2, 1.2), 5, 90);          // 사람 수준의 조작 오차 (탱크 고유 오차는 발사 시 별도 적용)
-  best.p = clamp(best.p + rnd(-3, 3), 10, 100);
+  // 사람처럼 틀린다: 평소 조작 오차 + 가끔 크게 빗나감(바람·거리를 잘못 읽은 샷). 탱크 고유 오차는 발사 시 별도 적용
+  const L = AI_LV[aiLv], slip = Math.random() < L.slipP;
+  best.a = clamp(best.a + rnd(-L.ang, L.ang) + (slip ? rnd(-L.slipA, L.slipA) : 0), 5, 90);
+  best.p = clamp(best.p + rnd(-L.pwr, L.pwr) + (slip ? rnd(-L.slipPw, L.slipPw) : 0), 10, 100);
   return best;
 }
 
@@ -1065,7 +1112,7 @@ document.getElementById('quit').onclick = () => {
 // ---------- 탱크 선택 ----------
 let tselQueue = [], tselCur = 0, tselDone = null;
 const tselOpen = () => !$('tsel').classList.contains('hidden');
-function openTankSelect(items, done) { tselQueue = items.slice(); tselDone = done; $('menu').classList.add('hidden'); nextTankSelect(); }
+function openTankSelect(items, done, opts) { $('tselDiff').hidden = !(opts && opts.cpu); tselQueue = items.slice(); tselDone = done; $('menu').classList.add('hidden'); nextTankSelect(); }
 function nextTankSelect() {
   if (!tselQueue.length) { $('tsel').classList.add('hidden'); const d = tselDone; tselDone = null; if (d) d(); return; }
   tselCur = sel[tselQueue[0].who]; renderTsel(); $('tsel').classList.remove('hidden');
@@ -1118,7 +1165,7 @@ function tselKey(e) {
 }
 $('tselOk').onclick = () => tselConfirm();
 $('tselBack').onclick = () => tselBack();
-document.getElementById('b1').onclick = () => openTankSelect([{ who: 0, label: 'tselP1' }], () => startGame(1));
+document.getElementById('b1').onclick = () => openTankSelect([{ who: 0, label: 'tselP1' }], () => startGame(1), { cpu: true });
 document.getElementById('b2').onclick = () => openTankSelect([{ who: 0, label: 'tselP1' }, { who: 1, label: 'tselP2' }], () => startGame(2));
 function refreshPreview() {          // 메뉴 뒤 배경 장면 갱신 (선택한 맵 테마). 보이는 맵이 그대로 플레이된다
   genTerrain(mapSel < 0 ? (Math.random() * THEMES.length) | 0 : mapSel); previewValid = true;
@@ -1133,6 +1180,7 @@ function cycleMap(d) {
 $('mapRoll').onclick = () => refreshPreview();
 $('mapPrev').onclick = () => cycleMap(-1);
 $('mapNext').onclick = () => cycleMap(1);
+document.querySelectorAll('button.seg').forEach(b => b.onclick = () => { aiLv = +b.dataset.d; try { localStorage.setItem('pf-diff', aiLv); } catch (e) {} updateDiff(); sfx.blip(); });
 $('howBtn').onclick = () => $('how').classList.remove('hidden');
 $('howClose').onclick = () => $('how').classList.add('hidden');
 document.getElementById('b3').onclick = () => openTankSelect([{ who: 0, label: 'tselMe' }], () => { lobbyMsg(''); $('lobbyCode').textContent = '-----'; showLobby(true); });
@@ -1212,7 +1260,7 @@ function restartGame() { startGame(mode); if (net.on && net.host) sendInit(); }
 function sendSnap() {
   netSend({
     t: 's', tr: turn, st: state, w: wind, tm: turnTimer,
-    p: players.map(t => [t.x, t.y, t.hp, t.fuel, t.ang, t.power, t.dir, t.w, t.alive ? 1 : 0, t.ammo.map(a => a === Infinity ? -1 : a), t.boost || 0, t.still || 0]),
+    p: players.map(t => [t.x, t.y, t.hp, t.fuel, t.ang, t.power, t.dir, t.w, t.alive ? 1 : 0, t.ammo.map(a => a === Infinity ? -1 : a), t.boost || 0, t.still || 0, Math.round(t.shield || 0)]),
     cr: crates.map(c => [c.id, Math.round(c.x * 10) / 10, Math.round(c.y * 10) / 10, c.type]),
     pr: projs.filter(p => !(p.delay > 0)).map(p => [p.id, p.x, p.y, p.vx, p.vy, p.r, p.col || '', p.kind]),
     ev: net.evq,
@@ -1268,7 +1316,7 @@ function guestSnap(m) {
     t.tx = a[0]; t.ty = a[1]; t.hp = a[2]; t.fuel = a[3]; t.ang = a[4];
     if (!(i === net.me && charging)) t.power = a[5];
     t.dir = a[6]; t.w = a[7]; t.alive = !!a[8]; t.ammo = a[9].map(v => v < 0 ? Infinity : v);
-    t.boost = a[10] || 0; t.still = a[11] || 0;
+    t.boost = a[10] || 0; t.still = a[11] || 0; t.shield = a[12] || 0;
   });
   crates = (m.cr || []).map(a => ({ id: a[0], x: a[1], y: a[2], type: a[3] }));
   const old = new Map(projs.map(p => [p.id, p]));
@@ -1359,15 +1407,16 @@ function heightBonus(t) {                        // 상대보다 높은 곳에�
 
 // ---------- 보급 상자 ----------
 // 하늘에서 떨어지며 그 위로 지나가면 획득. 포탄 폭발로 부술 수도 있다. 가만히 있지 않고 움직일 이유를 만든다.
-const CRATE_TYPES = [{ name: 'REPAIR', col: '#5fcd4e' }, { name: 'AMMO', col: '#ffb04a' }, { name: 'POWER', col: '#a35ae0' }];
+const SHIELD_AMT = 40, SHIELD_MAX = 60;                          // 보호막: 상자 하나로 40, 겹쳐 먹어도 최대 60까지 피해를 흡수
+const CRATE_TYPES = [{ name: 'REPAIR', col: '#5fcd4e' }, { name: 'AMMO', col: '#ffb04a' }, { name: 'POWER', col: '#a35ae0' }, { name: 'SHIELD', col: '#41a6f6' }];
 function spawnCrate() {
   for (let n = 0; n < 30; n++) {
     const x = Math.round(rnd(40, W - 40));
     if (players.some(t => t.alive && Math.abs(t.x - x) < 22) || crates.some(c => Math.abs(c.x - x) < 40)) continue;
     if (groundAt(x) > H) continue;
-    let steel = false; for (let y = 0; y < H; y++) if (mask[y * W + x] === 5) { steel = true; break; }
+    let steel = false; for (let y = 0; y < H; y++) if (mask[y * W + x] === 5 || mask[y * W + x] === 9) { steel = true; break; }
     if (steel) continue;
-    const r = Math.random(); crates.push({ id: ++cid, x, y: -8, type: r < .36 ? 0 : r < .72 ? 1 : 2 }); return;
+    const r = Math.random(); crates.push({ id: ++cid, x, y: -8, type: r < .3 ? 0 : r < .56 ? 1 : r < .8 ? 2 : 3 }); return;
   }
 }
 function collectCrate(t, c) {
@@ -1379,6 +1428,7 @@ function collectCrate(t, c) {
   }
   if (type === 0) { const g = Math.min(25, t.maxHp - t.hp); t.hp += g; label = 'REPAIR +' + g; col = '#5fcd4e'; }
   if (type === 2) { t.boost = 1.5; label = 'POWER x1.5'; col = '#d6a2ff'; }
+  if (type === 3) { t.shield = Math.min(SHIELD_MAX, (t.shield || 0) + SHIELD_AMT); label = 'SHIELD +' + SHIELD_AMT; col = '#73eff7'; }
   addText({ x: t.x, y: t.y - 20, t: label, life: 1.6, c: col }); sfx.heal();
   for (let i = 0; i < 14; i++) addPart(c.x + rnd(-4, 4), c.y - rnd(0, 8), rnd(-20, 20), rnd(-40, -10), rnd(.4, .9), 1, col, 40);
 }
@@ -1401,7 +1451,8 @@ function drawCrates() {
     R(cx - 4, cy - 8, 9, 8, '#1a1c2c'); R(cx - 3, cy - 7, 7, 6, col); R(cx - 3, cy - 7, 7, 1, 'rgba(255,255,255,.45)');
     if (c.type === 0) { R(cx, cy - 6, 1, 4, '#fff'); R(cx - 1, cy - 5, 3, 1, '#fff'); }                  // + (수리)
     else if (c.type === 1) { R(cx - 2, cy - 6, 1, 4, '#fff'); R(cx, cy - 6, 1, 4, '#fff'); R(cx + 2, cy - 6, 1, 4, '#fff'); }   // ||| (탄약)
-    else { R(cx, cy - 6, 1, 2, '#fff'); R(cx - 1, cy - 4, 3, 1, '#fff'); R(cx, cy - 3, 1, 2, '#fff'); }     // ⚡ (파워)
+    else if (c.type === 2) { R(cx, cy - 6, 1, 2, '#fff'); R(cx - 1, cy - 4, 3, 1, '#fff'); R(cx, cy - 3, 1, 2, '#fff'); }     // ⚡ (파워)
+    else { R(cx - 2, cy - 6, 5, 1, '#fff'); R(cx - 2, cy - 5, 1, 2, '#fff'); R(cx + 2, cy - 5, 1, 2, '#fff'); R(cx - 1, cy - 3, 3, 1, '#fff'); R(cx, cy - 2, 1, 1, '#fff'); }   // 방패 (보호막)
     if (!falling && Math.sin(performance.now() / 220 + c.id) > .6) R(cx + 3, cy - 10, 1, 1, '#fff');          // 반짝임
   }
 }
@@ -1542,6 +1593,21 @@ function drawTank(t, active) {
     const off = Math.round(slope * (i - 5));
     R(tx - 5 + i, ty - 6 + j + off, 1, 1, col[ch]);
   }
+  if (t.shield > 0) {                                                  // 보호막: 탱크를 감싸는 반투명 돔 (양이 적을수록 옅어지고, 15 미만이면 깜박임)
+    const now2 = performance.now(), hit = (t.shieldHit || 0) > 0, low = t.shield < 15;
+    if (!low || Math.sin(now2 / 90) > 0) {
+      const cx = tx, cy = ty - 4, rx = 11, ry = 10, pulse = .5 + .5 * Math.sin(now2 / 260);
+      const fa = hit ? .55 : .14 + .1 * (t.shield / SHIELD_MAX) + .05 * pulse;     // 안쪽 채움(막은 양이 많을수록 진함)
+      ctx.globalAlpha = fa;
+      for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y * y) / (ry * ry))); R(cx - w, cy + y, w * 2 + 1, 1, hit ? '#ffffff' : '#73eff7'); }
+      ctx.globalAlpha = 1;
+      for (let a = 0; a < 72; a++) {                                                // 이어진 테두리
+        const an = a / 72 * 6.283; R(Math.round(cx + Math.cos(an) * rx), Math.round(cy + Math.sin(an) * ry), 1, 1, hit ? '#ffffff' : '#41a6f6');
+      }
+      R(cx - 7, cy - 6, 3, 1, '#ffffff'); R(cx - 8, cy - 5, 1, 2, '#ffffff');       // 유리 같은 하이라이트
+    }
+    if (t.shieldHit > 0) t.shieldHit -= 1 / 60;
+  }
   // HP
   const hr = t.hp / t.maxHp;
   R(tx - 6, ty - 12, 13, 3, '#1a1c2c');
@@ -1579,11 +1645,15 @@ function draw() {
     const t = players[turn];
     if (!t.ai) {
       const m = muzzle(t);
-      for (let i = 1; i <= 4; i++) R(m.x + m.dx * (3 + i * 4), m.y + m.dy * (3 + i * 4), 1, 1, '#fff');
+      for (const pass of [0, 1]) for (let i = 1; i <= 4; i++) {         // 배경이 밝아도 보이도록 어두운 테두리를 먼저 깔고 흰 점을 올린다
+        const ax = Math.round(m.x + m.dx * (3 + i * 4)), ay = Math.round(m.y + m.dy * (3 + i * 4));
+        if (pass) R(ax, ay, 1, 1, '#fff'); else R(ax - 1, ay - 1, 3, 3, '#1a1c2c');
+      }
     }
   }
   for (const p of projs) {
     if (p.delay > 0) continue;
+    p.trail.forEach((q, i) => { if (i % 2 === 0) R(Math.round(q.x) - 1, Math.round(q.y) - 1, 3, 3, 'rgba(26,28,44,.75)'); });
     p.trail.forEach((q, i) => { if (i % 2 === 0) R(q.x, q.y, 1, 1, '#e6eef8'); });
     const s = p.r >= 28 ? 4 : p.r >= 15 ? 3 : p.r >= 6 ? 2 : 1;
     R(p.x - s / 2, p.y - s / 2, s, s, p.col || '#1a1c2c'); R(p.x - s / 2, p.y - s / 2, 1, 1, '#fff');
@@ -1633,6 +1703,7 @@ function drawHUD() {
     txt(TANKS[t.type].name, x + 70, 18, '#9fb0cc', 'r');
     let ly = 25;                                                                                     // 상태 효과
     if (t.boost) { txt('POWER X' + t.boost, x, ly, '#d6a2ff'); ly += 7; }
+    if (t.shield > 0) { txt('SHIELD', x, ly, '#73eff7'); bar(x + 26, ly + 1, 32, 3, t.shield / SHIELD_MAX, '#73eff7'); txt(Math.round(t.shield), x + 62, ly, '#73eff7'); ly += 7; }
     if (t.still > 0) { txt('RANGED +' + Math.min(3, t.still) * 12 + '%', x, ly, '#ef7d57'); ly += 7; }
     if (act && state === 'aim') { const hb = heightBonus(t); if (hb.pct >= 3) txt('HIGH +' + hb.pct + '%', x, ly, '#ffcd75'); }
   });
