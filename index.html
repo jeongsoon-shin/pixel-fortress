@@ -635,9 +635,10 @@ function groundTop(x, fromY) {
   for (let y = Math.max(0, Math.floor(fromY)); y < H; y++) if (mask[y * W + x]) return y;
   return H + 100;
 }
+const FLOOR_Y = H - 27;      // 하단 UI 패널 높이부터 아래 땅은 파괴되지 않는다
 function carveRaw(cx, cy, r) {
   const r2 = r * r, o2 = (r + 2) * (r + 2);
-  for (let y = Math.max(0, Math.floor(cy - r - 2)); y <= Math.min(H - 1, Math.ceil(cy + r + 2)); y++)
+  for (let y = Math.max(0, Math.floor(cy - r - 2)); y <= Math.min(FLOOR_Y - 1, Math.ceil(cy + r + 2)); y++)
     for (let x = Math.max(0, Math.floor(cx - r - 2)); x <= Math.min(W - 1, Math.ceil(cx + r + 2)); x++) {
       const d = (x - cx) ** 2 + (y - cy) ** 2, i = y * W + x;
       if (mask[i] === 5) continue;          // 강철은 파괴 불가
@@ -1369,6 +1370,7 @@ function netTick(dt) {
 // 이동 속도(px/초) · 연료 소모(초당) · 한 걸음에 오를 수 있는 높이(px). 표준형은 한 턴에 화면 폭의 약 28% 이동
 const MOVE_SPD = 20, MOVE_DRAIN = 22, CLIMB = 3;
 function moveTank(t, s, dt) {
+  t.dir = s;                                // 연료가 없거나 막혀서 못 가도 포격 방향은 바꿀 수 있다
   const nx = t.x + s * MOVE_SPD * t.spd * dt;
   if (nx < 8 || nx > W - 8 || t.fuel <= 0) return false;
   const gy = groundTop(nx, t.y - 8);
