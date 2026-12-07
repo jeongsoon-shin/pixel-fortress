@@ -21,8 +21,15 @@
   button:hover{background:#fff1a8}
   button:active{transform:translateY(3px);box-shadow:0 1px 0 #b36b00,0 0 0 3px #1a1c2c}
   .row{display:flex;gap:16px}
-  #menuBtn{position:absolute;right:1.2%;bottom:2%;padding:4px 12px;font-size:clamp(10px,1.4vw,14px);background:#333c57;color:#fff;box-shadow:0 3px 0 #1a1c2c}
-  #menuBtn:hover{background:#566c86}
+  #sysBlock{position:absolute;right:1.2%;bottom:2%;width:13%;display:none;flex-direction:column;box-sizing:border-box;padding:1px;background:#566c86;z-index:2;font-weight:700}
+  #sysBlock button{flex:1 1 0;min-height:0;padding:0 6%;margin:0;width:100%;font-size:inherit;line-height:1;background:#1a1c2c;color:#c8d3e6;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:.5em;white-space:nowrap;border-bottom:1px solid #333c57}
+  #sysBlock button:last-child{border-bottom:0}
+  #sysBlock button:hover{background:#333c57;color:#fff}
+  #sysBlock button:active{transform:none;background:#566c86;box-shadow:none}
+  #sysBlock button b{color:#ffcd75}
+  #sysBlock button.off{color:#ef4040}
+  #sysBlock button.off span{text-decoration:line-through}
+  body.touch #sysBlock{display:none!important}
   kbd{background:#333c57;border-radius:0;padding:1px 6px;box-shadow:0 2px 0 #1a1c2c}
   input{font:inherit;font-weight:700;font-size:clamp(14px,2vw,20px);padding:8px 10px;width:7em;text-align:center;text-transform:uppercase;letter-spacing:3px;border:0;background:#1a1c2c;color:#ffcd75;box-shadow:0 0 0 3px #566c86;outline:none}
   button.ghost{background:transparent;color:#9fb0cc;box-shadow:none;font-size:clamp(11px,1.5vw,14px);padding:4px 12px;text-decoration:underline}
@@ -113,7 +120,6 @@
   #tAng{display:flex;gap:8px}
   #tFire{width:calc(var(--ts)*1.75)!important;height:calc(var(--ts)*1.75)!important;border-radius:50%!important;background:rgba(239,64,64,.72)!important;font-weight:700;font-size:calc(var(--ts)*.4)!important}
   #tFire.down{background:rgba(255,205,117,.92)!important;color:#1a1c2c}
-  body.touch #menuBtn{display:none!important}
   .touch-only{display:none}
   body.touch .touch-only{display:block}
   #how{background:#0d0d1a;gap:14px;z-index:3}                 /* 배경 메뉴가 비쳐 보이지 않게 불투명 + 음량/언어 버튼보다 위 */
@@ -147,10 +153,7 @@
   #emoBar button.eb:active{transform:none}
   #emoBar canvas,#emoBtn canvas,#tEmo canvas{display:block;image-rendering:pixelated;background:transparent}
   #emoBar canvas{width:33px;height:33px}
-  #emoBtn{position:absolute;right:1.2%;bottom:calc(2% + 40px);padding:3px 7px;background:#333c57;box-shadow:0 3px 0 #1a1c2c}
-  #emoBtn:hover{background:#566c86}
-  #emoBtn canvas{width:22px;height:22px}
-  body.touch #emoBtn{display:none!important}
+  #emoBtn canvas{height:1.5em;width:1.5em}
   #tEmo{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:calc(16px + env(safe-area-inset-left,0px) + var(--ts)*.95);width:calc(var(--ts)*.95)!important;height:calc(var(--ts)*.7)!important}
   #tEmo canvas{width:calc(var(--ts)*.5);height:calc(var(--ts)*.5)}
   #touch.off .tb:not(#tMenu):not(#tEmo){opacity:.28;pointer-events:none}
@@ -160,7 +163,6 @@
 <div id="wrap">
   <canvas id="c" width="320" height="192"></canvas>
   <div id="emoBar" class="hidden"></div>
-  <button id="emoBtn" style="display:none" title="Emote (E)"><canvas width="11" height="11"></canvas></button>
   <div id="menu" class="overlay">
     <div id="sndSel"><button id="sndBgm"></button><button id="sndSfx"></button></div>
     <div id="langSel"><button data-lang="en">EN</button><button data-lang="ko">한국어</button><button data-lang="ja">日本語</button></div>
@@ -228,7 +230,12 @@
     <p id="lobbyMsg" style="min-height:1.8em"></p>
     <button id="lbBack" data-i="back"></button>
   </div>
-  <button id="menuBtn" style="display:none">MENU (Esc)</button>
+  <div id="sysBlock">
+    <button id="emoBtn" title="Emote (E)"><b>E</b><canvas width="11" height="11"></canvas></button>
+    <button id="menuBtn" title="Menu (Esc)"><b>Esc</b><span>MENU</span></button>
+    <button id="bgmBtn" title="BGM (N)"><b>N</b><span>BGM</span></button>
+    <button id="sfxBtn" title="SFX (M)"><b>M</b><span>SFX</span></button>
+  </div>
   <div id="pause" class="overlay hidden">
     <h1>PAUSE</h1>
     <div class="row"><button id="resume" data-i="resume"></button><button id="restart" data-i="restart"></button><button id="quit" data-i="quit"></button></div>
@@ -338,7 +345,7 @@ const I18N = {
     tn0: '표준형', tn1: '중전차', tn2: '저격형', tn3: '속사형', tn4: '경량형', tn5: '지원형',
     td0: '무기가 가장 다양한 만능형. 약점도 강점도 없음', td1: '느리고 부정확하지만 한 방이 묵직한 중장갑', td2: '오차가 거의 없는 정밀 사격. 저격탄은 직격해야 강하다',
     td3: '약한 포탄을 쏟아붓는 다연발. 흩어지는 만큼 부정확', td4: '연료가 많고 빨라서 자리를 먼저 잡는 기동형', td5: '매 턴 체력을 회복하고 수리 키트를 쓰는 지구전형. 화력은 낮음',
-    map0: '초원', map1: '사막', map2: '설원', map3: '화산', map4: '달', map5: '하늘섬', map6: '협곡',
+    map0: '초원', map1: '사막', map2: '설원', map3: '화산', map4: '달', map5: '하늘섬', map6: '협곡', map7: '바다 섬', map8: '화성', map9: '가을 숲', map10: '폐허 도시',
   },
   en: {
     howTitle: 'HOW TO PLAY', fireBtn: 'FIRE', b1: '1P vs CPU', lbTitle: 'ONLINE', stSpd: 'SPEED', stDmg: 'DAMAGE', stAcc: 'ACCURACY', wn0: 'NORMAL', wn1: 'BIG', wn2: 'TRIPLE', wn3: 'CLUSTER', wn4: 'BOUNCE', wn5: 'DRILL', wn6: 'REPAIR', wn7: 'NUKE', wn8: 'SNIPER', wn9: 'BURST', diffLbl: 'CPU level', diff0: 'Easy', diff1: 'Normal', diff2: 'Hard', cap1: 'Solo vs the CPU', cap3: 'Battle a friend online', tag: 'Read the angle, power and wind — and hit the enemy tank!', b2: '2P Battle', b3: 'Online Battle', mapLbl: 'Map: {0}', mapRandom: 'Random', mapRoll: '↻ Reroll terrain', howBtn: 'How to Play',
@@ -365,7 +372,7 @@ const I18N = {
     td0: 'All-rounder with the widest weapon variety. No weaknesses, no standout strengths.', td1: 'Slow and inaccurate, but every hit lands hard. Heavy armor.',
     td2: 'Near-perfect accuracy. Sniper shells only hurt on a direct hit.', td3: 'Showers the enemy with weak shells. The spread makes it less accurate.',
     td4: 'Plenty of fuel and fast — grabs the best position first.', td5: 'Heals every turn and carries repair kits for long fights. Low firepower.',
-    map0: 'Grassland', map1: 'Desert', map2: 'Snow Field', map3: 'Volcano', map4: 'Moon', map5: 'Sky Isles', map6: 'Canyon',
+    map0: 'Grassland', map1: 'Desert', map2: 'Snow Field', map3: 'Volcano', map4: 'Moon', map5: 'Sky Isles', map6: 'Canyon', map7: 'Ocean Isles', map8: 'Mars', map9: 'Autumn Woods', map10: 'Ruins',
   },
   ja: {
     howTitle: '遊び方', fireBtn: '発射', b1: '1P vs CPU', lbTitle: 'オンライン対戦', stSpd: '速度', stDmg: '攻撃力', stAcc: '命中率', wn0: '通常弾', wn1: '大型弾', wn2: '三連弾', wn3: '拡散弾', wn4: 'バウンド弾', wn5: 'ドリル弾', wn6: '修理', wn7: '核弾', wn8: '狙撃弾', wn9: '連射弾', diffLbl: 'CPU強さ', diff0: '弱', diff1: '中', diff2: '強', cap1: '一人でCPUと対戦', cap3: '友達とオンライン対戦', tag: '角度・パワー・風を読んで、敵の戦車を撃ち抜け！', b2: '2P 対戦', b3: 'オンライン対戦', mapLbl: 'マップ: {0}', mapRandom: 'ランダム', mapRoll: '↻ 別の地形', howBtn: '遊び方',
@@ -391,7 +398,7 @@ const I18N = {
     tn0: '標準型', tn1: '重戦車', tn2: '狙撃型', tn3: '速射型', tn4: '軽量型', tn5: '支援型',
     td0: '武器の種類が最も豊富な万能型。弱点も強みもない', td1: '遅くて不正確だが、一撃が重い重装甲', td2: 'ほぼ誤差のない精密射撃。狙撃弾は直撃しないと威力が出ない',
     td3: '弱い砲弾を撃ち込む多連射型。散らばる分、精度は低め', td4: '燃料が多く素早い。先に有利な位置を取る機動型', td5: '毎ターン体力を回復し、修理キットも使える持久戦型。火力は低め',
-    map0: '草原', map1: '砂漠', map2: '雪原', map3: '火山', map4: '月', map5: '空の島', map6: '渓谷',
+    map0: '草原', map1: '砂漠', map2: '雪原', map3: '火山', map4: '月', map5: '空の島', map6: '渓谷', map7: '海の島', map8: '火星', map9: '紅葉の森', map10: '廃墟の都市',
   },
 };
 let lang = (() => {
@@ -446,6 +453,22 @@ const THEMES = [
     sky: ['#6a4a8a', '#8a5a8e', '#b06a8a', '#d68a7a', '#eaa86f', '#f6c98a'],
     sun: { x: 240, y: 62, r: 12, c1: '#ffd27a', c2: '#fff0b8' }, mtn: ['#7a4a6a', '#5e3558'], cloud: ['#f6c9d0', '#d99aa8'],
     top: ['#d9884f', '#b8683a'], dirt: ['#b8683a', '#a85c32'], deep: ['#8a4528', '#7a3d22'], burn: ['#4a2a1a', '#3d2216'], stone: ['#c89a78', '#a87b5c'] },
+  { name: 'OCEAN ISLES', shape: 'isles', grav: 1, wall: 0, isl: [0, 1], spires: 0, boulders: 1, seaH: 44,           // 가운데가 바다인 두 섬 (바다에 빠지면 사망)
+    sky: ['#3a5a9a', '#5e68a6', '#9a68a0', '#d88894', '#f4a878', '#fcc88a'],
+    sun: { x: 255, y: 78, r: 13, c1: '#ffb060', c2: '#ffd89a' }, mtn: null, cloud: ['#f8d0c0', '#e0a8a8'], sea: ['#2a78c8', '#8fd8f0'],
+    top: ['#ecd48c', '#d6b86e'], dirt: ['#c9a45c', '#b89350'], deep: ['#8a6a3a', '#7a5c32'], burn: ['#4a3a22', '#3d2f1c'], stone: ['#8b93a7', '#6b7389'] },
+  { name: 'MARS', shape: 'mars', grav: .7, wall: .5, isl: [0, 1], spires: 4, boulders: 2, stars: true, amb: { n: 40, c: '#e0a070', vx: 7, vy: 1 },
+    sky: ['#2a1218', '#4a1f1f', '#7a3326', '#a8482a', '#d06a38', '#e8905a'],
+    sun: { x: 80, y: 40, r: 5, c1: '#ffe8c8', c2: '#ffffff' }, mtn: ['#8a4a3a', '#6a3a2e'], cloud: null,
+    top: ['#c8683c', '#b05a32'], dirt: ['#a8502e', '#984628'], deep: ['#6e3320', '#62291a'], burn: ['#2e1810', '#26130c'], stone: ['#8a5a4a', '#6e4638'] },
+  { name: 'AUTUMN WOODS', shape: 'hills', grav: 1, wall: .6, isl: [1, 2], spires: 0, boulders: 1, amb: { n: 40, c: '#e8863a', vx: -5, vy: 14 },     // 낙엽
+    sky: ['#7fa8c8', '#98b8d0', '#b4c8d4', '#d0d4d0', '#e4dcc8', '#f0e4c4'],
+    sun: { x: 80, y: 34, r: 8, c1: '#fff0c8', c2: '#fff8e0' }, mtn: ['#b89868', '#9a7a50'], cloud: ['#f8f0e0', '#e0d4bc'],
+    top: ['#d8962e', '#b8741f'], dirt: ['#7a4e2c', '#6a4224'], deep: ['#4e3220', '#432a1a'], burn: ['#2e2018', '#251a14'], stone: ['#8a8272', '#6e665a'] },
+  { name: 'RUINS', shape: 'ruins', grav: 1, wall: 0, isl: [1, 1], spires: 0, boulders: 2, pillars: 3, stars: true, amb: { n: 30, c: '#9fb0cc', vx: 2, vy: 5 },   // 파괴할 수 없는 강철 기둥이 여러 개
+    sky: ['#0a0e22', '#10163a', '#1a2048', '#2a2a58', '#463a68', '#6a4a70'],
+    sun: { x: 250, y: 36, r: 9, c1: '#cfd8ff', c2: '#eef2ff' }, mtn: ['#1c2040', '#141830'], cloud: ['#2a2a4a', '#20203a'],
+    top: ['#6a6a78', '#55556a'], dirt: ['#4a4a5a', '#40404f'], deep: ['#2e2e3a', '#272733'], burn: ['#18181e', '#121217'], stone: ['#7a7a8a', '#60606e'] },
 ];
 const makePal = t => ({
   grass1: hex(t.top[0]), grass2: hex(t.top[1]), dirtA: hex(t.dirt[0]), dirtB: hex(t.dirt[1]), deepA: hex(t.deep[0]), deepB: hex(t.deep[1]),
@@ -519,7 +542,7 @@ function genTerrain(tid = themeId) {
   mask.fill(0);
   const p1 = rnd(0, 6.28), p2 = rnd(0, 6.28), p3 = rnd(0, 6.28), hs = [];
   const craters = [];
-  if (theme.shape === 'moon') for (let i = 0; i < 5; i++) craters.push({ cx: rnd(50, 270), r: rnd(10, 22), d: rnd(6, 12) });
+  if (theme.shape === 'moon' || theme.shape === 'mars') for (let i = 0; i < (theme.shape === 'moon' ? 5 : 3); i++) craters.push({ cx: rnd(50, 270), r: rnd(10, 22), d: rnd(6, 12) });
   const VOID = H + 60;
   for (let x = 0; x < W; x++) {
     let h;
@@ -530,9 +553,16 @@ function genTerrain(tid = themeId) {
         h = H * 0.62 + 22 * Math.sin(x / 55 + p1) + 11 * Math.sin(x / 23 + p2) + 3 * Math.sin(x / 7 + p3) - 30 * Math.exp(-(((x - 160) / 40) ** 2)); break;
       case 'volcano':
         h = H * 0.72 + 6 * Math.sin(x / 40 + p1) + 3 * Math.sin(x / 9 + p2) - 74 * Math.pow(Math.max(0, 1 - Math.abs(x - 160) / 95), 1.3) + 10 * Math.exp(-(((x - 160) / 7) ** 2)); break;
-      case 'moon':
+      case 'moon': case 'mars':
         h = H * 0.68 + 10 * Math.sin(x / 55 + p1) + 5 * Math.sin(x / 19 + p2);
         for (const c of craters) { const u = (x - c.cx) / c.r; if (Math.abs(u) < 1) h += c.d * (1 - u * u); else if (Math.abs(u) < 1.25) h -= 2; }
+        break;
+      case 'ruins':
+        h = H * 0.7 + 5 * Math.sin(x / 45 + p1) + 3 * Math.sin(x / 13 + p2) + 2 * Math.sin(x / 5 + p3); break;      // 평탄한 폐허 바닥
+      case 'isles':
+        if (x > 118 && x < 202) { h = VOID; break; }                 // 가운데 바다 (추락 = 사망)
+        h = 120 + 8 * Math.sin(x / 34 + p1) + 3 * Math.sin(x / 12 + p2);
+        if (x >= 100 && x <= 118) h += (x - 100) * 1.2; else if (x >= 202 && x <= 220) h += (220 - x) * 1.2;
         break;
       case 'sky':
         if (x > 112 && x < 208) { h = VOID; break; }                 // 중앙 협곡 (추락 = 사망)
@@ -557,7 +587,7 @@ function genTerrain(tid = themeId) {
   if (theme.shape === 'sky') addIsland(160, 120, 34, 10);               // 협곡 중앙의 발판
   // 장애물 0: 중앙의 큰 바위 (9). 크기는 매번 무작위. 폭발 중심부만 깎여서 잘 안 부서지고, 걸어서는 못 넘는다 (협곡·화산 맵은 이미 가운데가 막혀 있어 제외)
   let bigRock = false;
-  if (theme.shape !== 'sky' && theme.shape !== 'volcano') {
+  if (theme.shape !== 'sky' && theme.shape !== 'volcano' && theme.shape !== 'isles') {
     const rw = Math.round(rnd(22, 42)), rh = Math.round(rnd(10, 24)), rcx = Math.round(rnd(148, 172)), x0 = rcx - (rw >> 1), x1 = rcx + (rw >> 1);
     const seedA = rnd(0, 6.28), seedB = rnd(0, 6.28);
     let base = H; for (let x = x0; x <= x1; x++) base = Math.min(base, hs[x]);
@@ -577,6 +607,14 @@ function genTerrain(tid = themeId) {
     const wx = Math.round(rnd(140, 178)), ww = 4, hh = Math.round(rnd(26, 40));
     let base = H; for (let x = wx; x < wx + ww; x++) base = Math.min(base, hs[x]);
     for (let x = wx; x < wx + ww; x++) for (let y = base - hh; y < Math.min(H, hs[x] + 10); y++) mask[y * W + x] = 5;
+  }
+  // 장애물 1-2: 강철 기둥 (파괴 불가, 폐허 맵). 탱크 시작 위치와 중앙 바위 자리는 피한다
+  const pxs = [];
+  for (let n = 0; pxs.length < (theme.pillars || 0) && n < 40; n++) {
+    const px = Math.round(rnd(85, 235)), pw = 3, ph = Math.round(rnd(16, 30));
+    if ((px > 140 && px < 182) || pxs.some(q => Math.abs(px - q) < 22) || hs[px] >= VOID) continue;
+    pxs.push(px);
+    for (let x = px; x < px + pw; x++) for (let y = hs[x] - ph; y < Math.min(H, hs[x] + 6); y++) if (y > 0) mask[y * W + x] = 5;
   }
   // 장애물 2: 공중에 뜬 섬 (파괴 가능). 지면과 충분히 떨어진 곳에만 배치
   const nIsl = theme.isl[0] + Math.floor(Math.random() * (theme.isl[1] - theme.isl[0] + 1));
@@ -695,7 +733,7 @@ function slumpTerrain(x0, x1) {
 let mode = 1, state = 'menu', menuOpen = false, pid = 0, emoOpen = false, emos = [], emoLast = -9999;
 let crates = [], cid = 0, turnNo = 0, lastImpact = null;       // 보급 상자 / 지나간 턴 수 / 마지막 탄착점(CPU가 피함)
 let players = [], turn = 0, wind = 0, turnTimer = TURN_TIME;
-let projs = [], parts = [], texts = [], clouds = [];
+let projs = [], parts = [], texts = [], clouds = [], cloudWind = 0;
 let shake = 0, flash = 0, settleT = 0, charging = false, ai = null, winner = null;
 for (let i = 0; i < 5; i++) clouds.push({ x: rnd(0, W), y: rnd(10, 60), s: rnd(.8, 1.4) | 0 || 1, v: rnd(2, 6) });
 const PALS = [
@@ -783,10 +821,22 @@ function muzzle(t, relDeg = t.ang) {
   return { x: t.x + dx * L, y: t.y - 5 + dy * L, dx, dy };
 }
 function addPart(x, y, vx, vy, life, size, color, grav = 60) { parts.push({ x, y, vx, vy, life, max: life, size, color, grav }); }
+let shotRec = null;                                          // 지금 날아가는 발사 기록 (하단 UI의 '직전 발사' 카드용)
+function finalizeShot() {                                    // 착탄이 끝나면 축소 화면(스크린샷 느낌)을 만들어 플레이어에 저장
+  const r = shotRec; if (!r) return; shotRec = null;
+  const c = document.createElement('canvas'); c.width = 40; c.height = 24; const g = c.getContext('2d'), S = 40 / W;
+  theme.sky.forEach((col, i) => { g.fillStyle = col; g.fillRect(0, Math.round(i * 32 * 24 / H), 40, 24); });
+  g.drawImage(tc, 0, 0, W, H, 0, 0, 40, 24);
+  g.fillStyle = '#ffffff'; for (const q of r.path) g.fillRect(Math.round(q.x * S), Math.round(q.y * 24 / H), 1, 1);
+  for (const p of players) { if (!p.alive) continue; const x = Math.round(p.x * S), y = Math.round(p.y * 24 / H); g.fillStyle = '#1a1c2c'; g.fillRect(x - 2, y - 3, 4, 4); g.fillStyle = p.pal.c; g.fillRect(x - 1, y - 2, 2, 2); }
+  g.fillStyle = '#ef4040'; for (const q of r.imp) { const x = Math.round(q.x * S), y = Math.round(q.y * 24 / H); g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
+  r.owner.last = { ang: r.ang, pow: r.pow, dmg: r.dmg, blocked: r.blocked, minD: r.minD, thumb: c };
+}
 function fire(t, power) {
   if (power < 5) { chargeStop(); return; }
   chargeStop(); sfx.fire(t.w);
   const w = WEAPONS[t.w], ty = TANKS[t.type], wid = t.w;
+  shotRec = { owner: t, ang: Math.round(t.ang), pow: Math.round(power), path: [], imp: [], minD: Infinity, dmg: 0, blocked: false };
   if (t.ammo[wid] !== Infinity) t.ammo[wid]--;
   const hb = heightBonus(t), boost = t.boost || 1;                             // 고지대 보너스 / 파워업(보급 상자)
   const aErr = ty.err * (w.acc ?? 1) * hb.err, pErr = ty.perr * (w.acc ?? 1) * hb.err;      // 탱크 정확도 × 무기 정확도 × 고지대
@@ -871,6 +921,7 @@ function explode(x, y, r, dmg) {
   carve(x, y, r); sfx.boom(r); explodeFx(x, y, r); qev({ k: 'fx', x, y, r });
   { const a = Math.floor(x - r - 14), b = Math.ceil(x + r + 14); slumpTerrain(a, b); qev({ k: 'slump', a, b }); }     // 구덩이 벽이 무너져 완만해짐
   lastImpact = { x, y, owner: players[turn] };
+  if (shotRec) { if (shotRec.imp.length < 12) shotRec.imp.push({ x, y }); const fo = players[1 - turn]; if (fo) shotRec.minD = Math.min(shotRec.minD, Math.hypot(fo.x - x, fo.y - 3 - y)); }
   for (const c of crates) if (Math.hypot(c.x - x, c.y - 3 - y) < r + 4) { c.dead = true; for (let i = 0; i < 8; i++) addPart(c.x, c.y - 3, rnd(-30, 30), rnd(-40, -5), rnd(.3, .7), 1, '#c8955a', 90); }
   for (const t of players) {
     if (!t.alive) continue;
@@ -879,10 +930,11 @@ function explode(x, y, r, dmg) {
       let dm = Math.round(dmg * (1 - d / (r + TANK_R)) * (1 + Math.min(3, t.still || 0) * .12));      // 가만히 있으면 거리를 읽혀 최대 +36%
       if (dm > 0 && t.shield > 0) {                                // 보호막이 먼저 피해를 흡수
         t.shield = 0; dm = 0; shieldFx(t, 0, true);                // 한 번 막으면 보호막이 깨진다
+        if (shotRec && t !== shotRec.owner) shotRec.blocked = true;
         addText({ x: t.x, y: t.y - 16, t: 'BLOCK', life: 1.2, c: '#73eff7' });
       }
       if (dm > 0) {
-        t.hp -= dm; addText({ x: t.x, y: t.y - 16, t: '-' + dm, life: 1.2 }); sfx.hit(); cpuReact(t);
+        t.hp -= dm; if (shotRec && t !== shotRec.owner) shotRec.dmg += dm; addText({ x: t.x, y: t.y - 16, t: '-' + dm, life: 1.2 }); sfx.hit(); cpuReact(t);
         if (t.hp <= 0) killTank(t);
       }
     }
@@ -1030,6 +1082,7 @@ function playStep(s, t) {
 function updateSoundButtons() {
   $('sndBgm').textContent = T_('sndBgm', T_(musicOn ? 'on' : 'off')); $('sndBgm').classList.toggle('off', !musicOn);
   $('sndSfx').textContent = T_('sndSfx', T_(muted ? 'off' : 'on')); $('sndSfx').classList.toggle('off', muted);
+  $('bgmBtn').classList.toggle('off', !musicOn); $('sfxBtn').classList.toggle('off', muted);
 }
 function toggleMusic() {                                              // 배경음악 켜기/끄기 (효과음과 별개)
   musicOn = !musicOn; try { localStorage.setItem('pf-music', musicOn ? '1' : '0'); } catch (err) {}
@@ -1468,7 +1521,8 @@ function drawReach(t) {                          // 이번 턴에 걸어갈 수 
   }
 }
 function update(dt) {
-  for (const c of clouds) { c.x += c.v * dt; if (c.x > W + 30) c.x = -30; }
+  cloudWind += (wind - cloudWind) * Math.min(1, dt * 1.2);                       // 구름은 바람(방향·세기)을 따라 천천히 흐른다. 바뀔 때도 부드럽게 가속·감속
+  for (const c of clouds) { c.x += (cloudWind * 2.4 + .8) * (c.v / 4) * dt; if (c.x > W + 30) c.x = -30; else if (c.x < -30) c.x = W + 30; }
   for (const a of amb) {
     a.x += a.vx * dt; a.y += a.vy * dt;
     if (a.y > H + 2) { a.y = -2; a.x = rnd(0, W); } else if (a.y < -2) { a.y = H + 2; a.x = rnd(0, W); }
@@ -1518,9 +1572,9 @@ function update(dt) {
         stepProjectile(p, sdt);
       }
     }
-    for (const p of projs) if (!p.dead && !(p.delay > 0)) { p.trail.push({ x: p.x, y: p.y }); if (p.trail.length > 14) p.trail.shift(); }
+    for (const p of projs) if (!p.dead && !(p.delay > 0)) { p.trail.push({ x: p.x, y: p.y }); if (p.trail.length > 14) p.trail.shift(); if (shotRec && shotRec.path.length < 600) shotRec.path.push({ x: p.x, y: p.y }); }
     projs = projs.filter(p => !p.dead);
-    if (!projs.length) { state = 'settle'; settleT = 1.2; }
+    if (!projs.length) { state = 'settle'; settleT = 1.2; finalizeShot(); }
   } else if (state === 'settle') {
     settleT -= dt;
     if (settleT <= 0) endTurn();
@@ -1635,7 +1689,7 @@ function draw() {
     R(x, y + 5 * s, 20 * s, s, theme.cloud[1]);
   }
   if (theme.sea) for (let x = 0; x < W; x += 4) {          // 구름 바다
-    const hh = 24 + Math.round(3 * Math.sin(x / 9 + now / 900));
+    const hh = (theme.seaH || 24) + Math.round(3 * Math.sin(x / 9 + now / 900));
     R(x, H - hh, 4, hh, theme.sea[0]); R(x, H - hh, 4, 2, theme.sea[1]);
   }
   ctx.drawImage(tc, 0, 0);
@@ -1710,10 +1764,6 @@ function drawHUD() {
     if (t.still > 0) { txt('RANGED +' + Math.min(3, t.still) * 12 + '%', x, ly, '#ef7d57'); ly += 7; }
     if (act && state === 'aim') { const hb = heightBonus(t); if (hb.pct >= 3) txt('HIGH +' + hb.pct + '%', x, ly, '#ffcd75'); }
   });
-  if (!TOUCH) {                                                                                           // 키보드 안내는 터치 기기에서 숨김
-    txt('M:SFX ' + (muted ? 'OFF' : 'ON'), 3, H - 8, muted ? '#ef4040' : '#c8d3e6');
-    txt('N:BGM ' + (musicOn ? 'ON' : 'OFF'), 3, H - 15, musicOn ? '#c8d3e6' : '#ef4040');
-  }
   txt('WIND', cx, 3, '#fff', 'c');
   R(cx - 31, 10, 62, 6, '#1a1c2c'); R(cx - 30, 11, 60, 4, '#333c57'); R(cx, 11, 1, 4, '#566c86');
   if (wind) R(wind < 0 ? cx + wind * 3 : cx + 1, 12, Math.abs(wind) * 3, 2, '#73eff7');
@@ -1728,6 +1778,15 @@ function drawHUD() {
     txt('FUEL', 57, y + 15, '#fff'); bar(79, y + 15, 42, 5, t.fuel / t.maxFuel, '#ffcd75');
     txt('POW ' + Math.round(t.power), 128, y + 4, '#fff');
     bar(128, y + 15, 72, 5, t.power / 100, t.power < 50 ? '#5fcd4e' : t.power < 80 ? '#ffcd75' : '#ef4040');
+    { const L = t.last;                                              // 직전 발사 카드: 착탄 직후 축소 화면 + 위쪽에 수치·결과 (오른쪽 아래는 메뉴 버튼이 덮고 있어 왼쪽에 둔다)
+      txt('LAST SHOT', 2, y - 19, '#9fb0cc');
+      if (L) {
+        txt('ANG ' + L.ang + ' POW ' + L.pow, 2, y - 13, '#fff');
+        txt(L.blocked ? 'BLOCKED' : L.dmg > 0 ? 'HIT -' + L.dmg : 'MISS ' + Math.round(L.minD), 2, y - 7, L.blocked ? '#73eff7' : L.dmg > 0 ? '#5fcd4e' : '#ef7d57');
+      } else txt('-', 2, y - 13, '#566c86');
+      R(1, y, 42, 26, '#566c86'); R(2, y + 1, 40, 24, '#1a1c2c');
+      if (L) ctx.drawImage(L.thumb, 2, y + 1);
+    }
     const cw = WEAPONS[t.w], ca = t.ammo[t.w];
     txt(`${t.slots.indexOf(t.w) + 1} ${cw.name}${ca === Infinity ? '' : ' X' + ca}`, 204, y + 3, '#ffcd75');
     t.slots.forEach((id, k) => {                                   // 이 탱크가 쓸 수 있는 무기 칸 (키 1, 2, 3...)
@@ -1962,7 +2021,9 @@ if (TOUCH) {
   document.addEventListener('contextmenu', e => e.preventDefault());
 }
 
-const menuBtn = document.getElementById('menuBtn');
+const sysBlock = $('sysBlock');
+$('bgmBtn').onclick = e => { e.currentTarget.blur(); toggleMusic(); };
+$('sfxBtn').onclick = e => { e.currentTarget.blur(); toggleSfx(); };
 refreshPreview();
 applyLang();
 let last = performance.now();
@@ -1971,8 +2032,11 @@ function frame(now) {
   if (state !== 'menu' && !isPaused()) update(dt);
   netTick(dt);
   if (TOUCH) syncTouch();
-  menuBtn.style.display = (inGame() && !menuOpen) ? 'block' : 'none';
-  $('emoBtn').style.display = (inGame() && !menuOpen) ? 'block' : 'none';
+  sysBlock.style.display = (inGame() && !menuOpen) ? 'flex' : 'none';
+  if (sysBlock.style.display === 'flex') {                                    // 가운데 하단 패널과 같은 높이·같은 줄에 맞춘다(캔버스 크기에 비례)
+    const r = cv.getBoundingClientRect(), w = $('wrap').getBoundingClientRect(), k = r.width / W;
+    Object.assign(sysBlock.style, { left: (r.left - w.left + 277 * k) + 'px', top: (r.top - w.top + (H - 27) * k) + 'px', width: 42 * k + 'px', height: 26 * k + 'px', right: 'auto', bottom: 'auto', padding: k + 'px', fontSize: 3.6 * k + 'px' });
+  }
   if (emoOpen && !inGame()) toggleEmo(false);
   draw();
   if (state === 'menu') drawDuel(now);                       // 타이틀 화면의 탱크 포격전
