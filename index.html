@@ -749,6 +749,7 @@ function beginTurn() {
   wind = Math.round(rnd(-10, 10));
   turnTimer = TURN_TIME; t.fuel = t.maxFuel; charging = false;
   turnNo++;
+  if (t.shield > 0 && --t.shield <= 0) { shieldFx(t, 0, true); addText({ x: t.x, y: t.y - 16, t: 'SHIELD OFF', life: 1.2, c: '#9fb0cc' }); }     // 보호막 수명: 내 턴이 시작될 때마다 1씩 줄어 0이 되면 사라진다
   if (t.seen) t.still = Math.abs(t.x - t.lastX) < 6 ? t.still + 1 : 0;     // 지난 턴에 거의 안 움직였으면 상대가 거리를 읽는다
   t.seen = true; t.lastX = t.x;
   if (turnNo >= 3 && turnNo % 3 === 0 && crates.length < 2) spawnCrate();
@@ -877,8 +878,8 @@ function explode(x, y, r, dmg) {
     if (d < r + TANK_R) {
       let dm = Math.round(dmg * (1 - d / (r + TANK_R)) * (1 + Math.min(3, t.still || 0) * .12));      // 가만히 있으면 거리를 읽혀 최대 +36%
       if (dm > 0 && t.shield > 0) {                                // 보호막이 먼저 피해를 흡수
-        const ab = Math.min(t.shield, dm); t.shield -= ab; dm -= ab; shieldFx(t, ab, t.shield <= 0);
-        if (dm <= 0) addText({ x: t.x, y: t.y - 16, t: 'BLOCK', life: 1.2, c: '#73eff7' });
+        t.shield = 0; dm = 0; shieldFx(t, 0, true);                // 한 번 막으면 보호막이 깨진다
+        addText({ x: t.x, y: t.y - 16, t: 'BLOCK', life: 1.2, c: '#73eff7' });
       }
       if (dm > 0) {
         t.hp -= dm; addText({ x: t.x, y: t.y - 16, t: '-' + dm, life: 1.2 }); sfx.hit(); cpuReact(t);
@@ -1409,7 +1410,7 @@ function heightBonus(t) {                        // 상대보다 높은 곳에�
 
 // ---------- 보급 상자 ----------
 // 하늘에서 떨어지며 그 위로 지나가면 획득. 포탄 폭발로 부술 수도 있다. 가만히 있지 않고 움직일 이유를 만든다.
-const SHIELD_AMT = 40, SHIELD_MAX = 60;                          // 보호막: 상자 하나로 40, 겹쳐 먹어도 최대 60까지 피해를 흡수
+const SHIELD_TURNS = 3;                                           // 보호막: 한 번의 공격을 완전히 막고 깨진다. 맞지 않아도 내 턴이 3번 시작되면 사라진다(2번째 시작부터 깜박임)
 const CRATE_TYPES = [{ name: 'REPAIR', col: '#5fcd4e' }, { name: 'AMMO', col: '#ffb04a' }, { name: 'POWER', col: '#a35ae0' }, { name: 'SHIELD', col: '#41a6f6' }];
 function spawnCrate() {
   for (let n = 0; n < 30; n++) {
@@ -1430,7 +1431,7 @@ function collectCrate(t, c) {
   }
   if (type === 0) { const g = Math.min(25, t.maxHp - t.hp); t.hp += g; label = 'REPAIR +' + g; col = '#5fcd4e'; }
   if (type === 2) { t.boost = 1.5; label = 'POWER x1.5'; col = '#d6a2ff'; }
-  if (type === 3) { t.shield = Math.min(SHIELD_MAX, (t.shield || 0) + SHIELD_AMT); label = 'SHIELD +' + SHIELD_AMT; col = '#73eff7'; }
+  if (type === 3) { t.shield = SHIELD_TURNS; label = 'SHIELD'; col = '#73eff7'; }
   addText({ x: t.x, y: t.y - 20, t: label, life: 1.6, c: col }); sfx.heal();
   for (let i = 0; i < 14; i++) addPart(c.x + rnd(-4, 4), c.y - rnd(0, 8), rnd(-20, 20), rnd(-40, -10), rnd(.4, .9), 1, col, 40);
 }
@@ -1595,11 +1596,11 @@ function drawTank(t, active) {
     const off = Math.round(slope * (i - 5));
     R(tx - 5 + i, ty - 6 + j + off, 1, 1, col[ch]);
   }
-  if (t.shield > 0) {                                                  // 보호막: 탱크를 감싸는 반투명 돔 (양이 적을수록 옅어지고, 15 미만이면 깜박임)
-    const now2 = performance.now(), hit = (t.shieldHit || 0) > 0, low = t.shield < 15;
+  if (t.shield > 0) {                                                  // 보호막: 탱크를 감싸는 반투명 돔 (남은 턴이 1이면 깜박임)
+    const now2 = performance.now(), hit = (t.shieldHit || 0) > 0, low = t.shield <= 1;
     if (!low || Math.sin(now2 / 90) > 0) {
       const cx = tx, cy = ty - 4, rx = 11, ry = 10, pulse = .5 + .5 * Math.sin(now2 / 260);
-      const fa = hit ? .55 : .14 + .1 * (t.shield / SHIELD_MAX) + .05 * pulse;     // 안쪽 채움(막은 양이 많을수록 진함)
+      const fa = hit ? .55 : .24 + .05 * pulse;                                      // 안쪽 채움
       ctx.globalAlpha = fa;
       for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(1 - (y * y) / (ry * ry))); R(cx - w, cy + y, w * 2 + 1, 1, hit ? '#ffffff' : '#73eff7'); }
       ctx.globalAlpha = 1;
@@ -1705,7 +1706,7 @@ function drawHUD() {
     txt(TANKS[t.type].name, x + 70, 18, '#9fb0cc', 'r');
     let ly = 25;                                                                                     // 상태 효과
     if (t.boost) { txt('POWER X' + t.boost, x, ly, '#d6a2ff'); ly += 7; }
-    if (t.shield > 0) { txt('SHIELD', x, ly, '#73eff7'); bar(x + 26, ly + 1, 32, 3, t.shield / SHIELD_MAX, '#73eff7'); txt(Math.round(t.shield), x + 62, ly, '#73eff7'); ly += 7; }
+    if (t.shield > 0) { txt('SHIELD ' + t.shield + 'T', x, ly, t.shield <= 1 ? '#ffcd75' : '#73eff7'); ly += 7; }
     if (t.still > 0) { txt('RANGED +' + Math.min(3, t.still) * 12 + '%', x, ly, '#ef7d57'); ly += 7; }
     if (act && state === 'aim') { const hb = heightBonus(t); if (hb.pct >= 3) txt('HIGH +' + hb.pct + '%', x, ly, '#ffcd75'); }
   });
