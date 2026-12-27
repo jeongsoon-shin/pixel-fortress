@@ -822,15 +822,23 @@ function muzzle(t, relDeg = t.ang) {
 }
 function addPart(x, y, vx, vy, life, size, color, grav = 60) { parts.push({ x, y, vx, vy, life, max: life, size, color, grav }); }
 let shotRec = null;                                          // 지금 날아가는 발사 기록 (하단 UI의 '직전 발사' 카드용)
-function finalizeShot() {                                    // 착탄이 끝나면 축소 화면(스크린샷 느낌)을 만들어 플레이어에 저장
+function finalizeShot() {                                    // 착탄이 끝나면 발사 기록을 정리해 저장하고, 온라인이면 손님에게도 보낸다
   const r = shotRec; if (!r) return; shotRec = null;
+  const xy = q => ({ x: Math.round(q.x), y: Math.round(q.y) });
+  const d = { i: players.indexOf(r.owner), ang: r.ang, pow: r.pow, dmg: r.dmg, blocked: r.blocked,
+    minD: isFinite(r.minD) ? Math.round(r.minD) : -1, path: r.path.filter((q, n) => n % 2 === 0).map(xy), imp: r.imp.map(xy) };
+  saveLast(d); qev({ k: 'last', ...d });
+}
+function saveLast(r) {                                       // 지금 지형 위에 궤적·착탄점을 그린 축소 화면(스크린샷 느낌)을 만든다
+  const owner = players[r.i]; if (!owner) return;
+  if (terrainDirty) buildTerrain();
   const c = document.createElement('canvas'); c.width = 40; c.height = 24; const g = c.getContext('2d'), S = 40 / W;
   theme.sky.forEach((col, i) => { g.fillStyle = col; g.fillRect(0, Math.round(i * 32 * 24 / H), 40, 24); });
   g.drawImage(tc, 0, 0, W, H, 0, 0, 40, 24);
   g.fillStyle = '#ffffff'; for (const q of r.path) g.fillRect(Math.round(q.x * S), Math.round(q.y * 24 / H), 1, 1);
   for (const p of players) { if (!p.alive) continue; const x = Math.round(p.x * S), y = Math.round(p.y * 24 / H); g.fillStyle = '#1a1c2c'; g.fillRect(x - 2, y - 3, 4, 4); g.fillStyle = p.pal.c; g.fillRect(x - 1, y - 2, 2, 2); }
   g.fillStyle = '#ef4040'; for (const q of r.imp) { const x = Math.round(q.x * S), y = Math.round(q.y * 24 / H); g.fillRect(x - 1, y, 3, 1); g.fillRect(x, y - 1, 1, 3); }
-  r.owner.last = { ang: r.ang, pow: r.pow, dmg: r.dmg, blocked: r.blocked, minD: r.minD, thumb: c };
+  owner.last = { ang: r.ang, pow: r.pow, dmg: r.dmg, blocked: r.blocked, minD: r.minD, thumb: c };
 }
 function fire(t, power) {
   if (power < 5) { chargeStop(); return; }
@@ -1357,6 +1365,7 @@ function applyEv(e) {
   else if (e.k === 'slump') slumpTerrain(e.a, e.b);
   else if (e.k === 'emo') showEmote(e.p, e.i);
   else if (e.k === 'over') showOver(e.w);
+  else if (e.k === 'last') saveLast(e);
 }
 function guestSnap(m) {
   if (state === 'over' || state === 'menu') return;
@@ -1778,11 +1787,11 @@ function drawHUD() {
     txt('FUEL', 57, y + 15, '#fff'); bar(79, y + 15, 42, 5, t.fuel / t.maxFuel, '#ffcd75');
     txt('POW ' + Math.round(t.power), 128, y + 4, '#fff');
     bar(128, y + 15, 72, 5, t.power / 100, t.power < 50 ? '#5fcd4e' : t.power < 80 ? '#ffcd75' : '#ef4040');
-    { const L = t.last;                                              // 직전 발사 카드: 착탄 직후 축소 화면 + 위쪽에 수치·결과 (오른쪽 아래는 메뉴 버튼이 덮고 있어 왼쪽에 둔다)
+    { const mine = players[net.on ? net.me : mode === 1 ? 0 : turn], L = mine && mine.last;    // 직전 발사 카드(항상 내 발사): 착탄 직후 축소 화면 + 위쪽에 수치·결과 (오른쪽 아래는 메뉴 버튼이 덮고 있어 왼쪽에 둔다)
       txt('LAST SHOT', 2, y - 19, '#9fb0cc');
       if (L) {
         txt('ANG ' + L.ang + ' POW ' + L.pow, 2, y - 13, '#fff');
-        txt(L.blocked ? 'BLOCKED' : L.dmg > 0 ? 'HIT -' + L.dmg : 'MISS ' + Math.round(L.minD), 2, y - 7, L.blocked ? '#73eff7' : L.dmg > 0 ? '#5fcd4e' : '#ef7d57');
+        txt(L.blocked ? 'BLOCKED' : L.dmg > 0 ? 'HIT -' + L.dmg : L.minD < 0 ? 'MISS' : 'MISS ' + L.minD, 2, y - 7, L.blocked ? '#73eff7' : L.dmg > 0 ? '#5fcd4e' : '#ef7d57');
       } else txt('-', 2, y - 13, '#566c86');
       R(1, y, 42, 26, '#566c86'); R(2, y + 1, 40, 24, '#1a1c2c');
       if (L) ctx.drawImage(L.thumb, 2, y + 1);
