@@ -782,11 +782,13 @@ function startTurnBanner() {
   else if (mode === 1) { turnBannerOwn = turn === 0; turnBannerText = turnBannerOwn ? '>> YOUR TURN <<' : 'CPU TURN'; }
   else { turnBannerOwn = true; turnBannerText = '>> ' + t.name + ' TURN <<'; }
 }
+// 바람: 첫 턴은 무작위, 그다음부터는 직전 바람에서 이어진다(한 번에 최대 5~6 변화). 0.85를 곱해 한쪽 끝에 계속 머물지 않게 한다
+function nextWind(prev, first) { return first ? Math.round(rnd(-10, 10)) : clamp(Math.round(prev * .85 + rnd(-4, 4)), -10, 10) || 0; }
 function beginTurn() {
   const t = players[turn];
-  wind = Math.round(rnd(-10, 10));
   turnTimer = TURN_TIME; t.fuel = t.maxFuel; charging = false;
   turnNo++;
+  wind = nextWind(wind, turnNo === 1);
   if (t.shield > 0 && --t.shield <= 0) { shieldFx(t, 0, true); addText({ x: t.x, y: t.y - 16, t: 'SHIELD OFF', life: 1.2, c: '#9fb0cc' }); }     // 보호막 수명: 내 턴이 시작될 때마다 1씩 줄어 0이 되면 사라진다
   if (t.seen) t.still = Math.abs(t.x - t.lastX) < 6 ? t.still + 1 : 0;     // 지난 턴에 거의 안 움직였으면 상대가 거리를 읽는다
   t.seen = true; t.lastX = t.x;
@@ -925,6 +927,7 @@ function shieldFx(t, ab, broke) {                                // 막은 만�
   for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), sp = rnd(15, broke ? 70 : 40); addPart(t.x + Math.cos(a) * 9, t.y - 4 + Math.sin(a) * 9, Math.cos(a) * sp, Math.sin(a) * sp, rnd(.3, .7), 1, i % 2 ? '#73eff7' : '#fff', 40); }
   t.shieldHit = .25;
 }
+const DMG_SCALE = 1.2;                     // 모든 폭발 피해 배율 (게임 길이 조절용)
 function explode(x, y, r, dmg) {
   carve(x, y, r); sfx.boom(r); explodeFx(x, y, r); qev({ k: 'fx', x, y, r });
   { const a = Math.floor(x - r - 14), b = Math.ceil(x + r + 14); slumpTerrain(a, b); qev({ k: 'slump', a, b }); }     // 구덩이 벽이 무너져 완만해짐
@@ -935,7 +938,7 @@ function explode(x, y, r, dmg) {
     if (!t.alive) continue;
     const d = Math.hypot(t.x - x, t.y - 3 - y);
     if (d < r + TANK_R) {
-      let dm = Math.round(dmg * (1 - d / (r + TANK_R)) * (1 + Math.min(3, t.still || 0) * .12));      // 가만히 있으면 거리를 읽혀 최대 +36%
+      let dm = Math.round(dmg * DMG_SCALE * (1 - d / (r + TANK_R)) * (1 + Math.min(3, t.still || 0) * .12));      // 가만히 있으면 거리를 읽혀 최대 +36%
       if (dm > 0 && t.shield > 0) {                                // 보호막이 먼저 피해를 흡수
         t.shield = 0; dm = 0; shieldFx(t, 0, true);                // 한 번 막으면 보호막이 깨진다
         if (shotRec && t !== shotRec.owner) shotRec.blocked = true;
